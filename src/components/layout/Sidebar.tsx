@@ -91,7 +91,7 @@ export function Sidebar({ activeId, open, onClose, onNavigate }: SidebarProps) {
             <HardDrive className="size-3.5 text-secondary" />
             Private by design
           </div>
-          <p className="mt-1 text-xs leading-relaxed text-muted">Your library will be stored locally in this browser.</p>
+          <p className="mt-1 text-xs leading-relaxed text-muted">Your library is stored locally in this browser.</p>
         </div>
       </aside>
     </>
