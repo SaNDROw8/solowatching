@@ -1,28 +1,40 @@
 import type { LucideIcon } from 'lucide-react'
-import { Card } from './Card'
+import { memo } from 'react'
+import { AppLink } from './AppLink'
 
 interface StatCardProps {
   label: string
   value: number
   hint: string
   icon: LucideIcon
+  /** When set, the card links to that section */
+  href?: string
+  onNavigate?: (path: string) => void
 }
 
-export function StatCard({ label, value, hint, icon: Icon }: StatCardProps) {
-  return (
-    <Card className="group relative overflow-hidden p-5 transition duration-200 hover:-translate-y-0.5 hover:border-primary/25">
-      <div
-        className="pointer-events-none absolute -right-10 -top-10 size-32 rounded-full bg-primary/10 opacity-0 blur-2xl transition-opacity duration-300 group-hover:opacity-100"
-        aria-hidden
-      />
-      <div className="flex items-start justify-between">
-        <p className="text-sm font-medium text-muted">{label}</p>
-        <div className="grid size-9 place-items-center rounded-xl bg-white/[0.04] text-primary">
-          <Icon className="size-[18px]" strokeWidth={1.9} />
-        </div>
+export const StatCard = memo(function StatCard({ label, value, hint, icon: Icon, href, onNavigate }: StatCardProps) {
+  const content = (
+    <>
+      <div className="flex items-start justify-between gap-3">
+        <p className="text-sm text-muted">{label}</p>
+        <Icon className="size-4 shrink-0 text-muted" strokeWidth={1.9} aria-hidden />
       </div>
-      <p className="mt-3 font-display text-3xl font-semibold tabular-nums text-ink">{value}</p>
-      <p className="mt-1 text-xs text-muted/80">{hint}</p>
-    </Card>
+      <p className="mt-2 font-display text-2xl font-semibold tabular-nums text-ink">{value}</p>
+      <p className="mt-1 text-xs text-muted">{hint}</p>
+    </>
   )
-}
+
+  if (href && onNavigate) {
+    return (
+      <AppLink
+        to={href}
+        onNavigate={onNavigate}
+        className="block rounded-xl border border-line bg-card p-4 transition-colors hover:border-primary/40 sm:p-5"
+      >
+        {content}
+      </AppLink>
+    )
+  }
+
+  return <div className="rounded-xl border border-line bg-card p-4 sm:p-5">{content}</div>
+})

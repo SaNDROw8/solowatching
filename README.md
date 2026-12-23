@@ -24,7 +24,7 @@ npm run preview  # preview the production build
 
 ## Pages
 
-Dashboard, My Library, Movies, TV Series, Anime, Favorites, Statistics, Settings. Each one has its own URL (`/`, `/library`, `/movies`, `/series`, `/anime`, `/favorites`, `/statistics`, `/settings`).
+Dashboard, Library, Favorites, Statistics, Settings. Each one has its own URL (`/`, `/library`, `/favorites`, `/statistics`, `/settings`). All titles live on the single Library page, where they can be filtered by category (Movies, TV Series, Anime), status, and title search.
 
 ## What's next
 

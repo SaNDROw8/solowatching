@@ -8,7 +8,7 @@ interface StatusBadgeProps {
 export function StatusBadge({ status, className = '' }: StatusBadgeProps) {
   const { label, badge } = MEDIA_STATUSES[status]
   return (
-    <span className={`inline-flex items-center rounded-full border px-2 py-0.5 text-[11px] font-semibold ${badge} ${className}`}>
+    <span className={`inline-flex items-center rounded-md px-1.5 py-0.5 text-[11px] font-medium ${badge} ${className}`}>
       {label}
     </span>
   )

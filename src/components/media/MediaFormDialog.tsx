@@ -64,7 +64,7 @@ function parseWhole(value: string, min: number, max: number): number | undefined
 }
 
 const inputClass =
-  'h-10 w-full rounded-xl border border-white/[0.07] bg-sidebar px-3 text-sm text-ink placeholder:text-muted/70 transition focus:border-primary/50 focus:outline-none focus:ring-4 focus:ring-primary/10'
+  'h-9 w-full rounded-lg border border-line bg-sidebar px-3 text-sm text-ink placeholder:text-muted/60 focus:border-primary/60 focus:outline-none focus:ring-2 focus:ring-primary/20'
 
 export function MediaFormDialog({ entry, defaultType, onSave, onDelete, onClose }: MediaFormDialogProps) {
   const dialogRef = useRef<HTMLDialogElement>(null)
@@ -157,10 +157,10 @@ export function MediaFormDialog({ entry, defaultType, onSave, onDelete, onClose 
       ref={dialogRef}
       onClose={onClose}
       aria-labelledby={titleId}
-      className="m-auto max-h-[92vh] w-[calc(100%-2rem)] max-w-2xl overflow-y-auto rounded-2xl border border-white/[0.08] bg-card p-0 text-ink shadow-2xl backdrop:bg-black/65 backdrop:backdrop-blur-sm"
+      className="m-auto max-h-[92vh] w-[calc(100%-2rem)] max-w-2xl overflow-y-auto rounded-xl border border-line bg-card p-0 text-ink shadow-xl backdrop:bg-black/60"
     >
       <form onSubmit={handleSubmit} noValidate>
-        <header className="flex items-center justify-between gap-3 border-b border-white/[0.05] px-5 py-4 sm:px-6">
+        <header className="flex items-center justify-between gap-3 border-b border-line px-5 py-3.5 sm:px-6">
           <h2 id={titleId} className="font-display text-lg font-semibold">
             {entry ? 'Edit title' : 'Add a title'}
           </h2>
@@ -174,18 +174,18 @@ export function MediaFormDialog({ entry, defaultType, onSave, onDelete, onClose 
           </button>
         </header>
 
-        <div className="grid gap-6 px-5 py-5 sm:grid-cols-[160px_1fr] sm:px-6">
+        <div className="grid gap-5 px-5 py-5 sm:grid-cols-[150px_1fr] sm:px-6">
           {/* Poster from a local file */}
           <div className="space-y-2">
             <button
               type="button"
               onClick={() => fileRef.current?.click()}
-              className="group relative block w-full overflow-hidden rounded-xl border border-dashed border-white/[0.12] transition hover:border-primary/50 max-sm:mx-auto max-sm:max-w-[160px]"
+              className="group relative block w-full overflow-hidden rounded-lg border border-dashed border-line hover:border-primary/50 max-sm:mx-auto max-sm:max-w-[150px]"
               aria-label={draft.poster ? 'Change poster' : 'Choose a poster image from your computer'}
             >
               <Poster poster={draft.poster} type={draft.type} title={draft.title || 'this title'} className="aspect-[2/3] w-full" />
-              <span className="absolute inset-x-0 bottom-0 flex items-center justify-center gap-1.5 bg-black/60 py-2 text-xs font-medium text-ink opacity-90 backdrop-blur-sm transition group-hover:opacity-100">
-                <ImagePlus className="size-3.5" /> {draft.poster ? 'Change poster' : 'Choose poster'}
+              <span className="absolute inset-x-0 bottom-0 flex items-center justify-center gap-1.5 bg-canvas/85 py-2 text-xs font-medium text-ink">
+                <ImagePlus className="size-3.5" aria-hidden /> {draft.poster ? 'Change poster' : 'Choose poster'}
               </span>
             </button>
             <input
@@ -208,7 +208,7 @@ export function MediaFormDialog({ entry, defaultType, onSave, onDelete, onClose 
             )}
           </div>
 
-          <div className="space-y-4">
+          <div className="space-y-3.5">
             <Field label="Title">
               <input
                 autoFocus
@@ -311,15 +311,15 @@ export function MediaFormDialog({ entry, defaultType, onSave, onDelete, onClose 
         </div>
 
         {error && (
-          <p role="alert" className="mx-5 mb-4 rounded-xl border border-rose-400/25 bg-rose-400/10 px-3 py-2 text-sm text-rose-200 sm:mx-6">
+          <p role="alert" className="mx-5 mb-4 rounded-lg border border-rose-400/25 bg-rose-400/10 px-3 py-2 text-sm text-rose-200 sm:mx-6">
             {error}
           </p>
         )}
 
-        <footer className="flex flex-wrap items-center justify-between gap-3 border-t border-white/[0.05] px-5 py-4 sm:px-6">
+        <footer className="flex flex-wrap items-center justify-between gap-3 border-t border-line px-5 py-3.5 sm:px-6">
           {entry ? (
             <Button variant="danger" onClick={handleDelete} disabled={busy}>
-              <Trash2 className="size-4" /> Remove title
+              <Trash2 className="size-4" aria-hidden /> Remove title
             </Button>
           ) : (
             <span />
