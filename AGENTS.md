@@ -5,7 +5,7 @@ A client-only React + TypeScript + Vite + Tailwind v4 app for tracking movies, T
 
 ## Layout
 - `src/navigation.ts`: the single source of truth for pages (`PageId`, label, path, icon, description). To add a page, add it here and add a case in `renderPage` in `src/App.tsx`.
-- `src/hooks/useRoute.ts`: a minimal History API router (`pathname`, `navigate`). Unknown paths fall back to the Dashboard. `netlify.toml` has the SPA rewrite.
+- `src/hooks/useRoute.ts`: a minimal History API router (`pathname`, `hash`, `navigate`). Unknown paths fall back to the Dashboard.
 - `src/components/layout/`: `Sidebar` (fixed on `lg+`, a drawer on smaller screens), `Header` (breadcrumb, page heading, search with Ctrl/⌘+K), `Logo`.
 - `src/components/ui/`: small reusable primitives (`Card`, `Button`, `EmptyState`, `SectionCard`, `StatCard`, `FilterTabs`).
 - `src/media.ts`: the `MediaEntry` type, categories (`movie`, `series`, `anime`), and statuses (`planned`, `watching`, `completed`, `on-hold`, `dropped`) with their labels.
