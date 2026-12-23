@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from 'react'
+import { useCallback, useEffect, useMemo, useState } from 'react'
 import { deleteMedia, getAllMedia, putMedia } from '../lib/mediaDb'
 import { byNewest, type MediaEntry } from '../media'
 
@@ -38,5 +38,5 @@ export function useMediaLibrary() {
     setEntries((prev) => prev.filter((e) => e.id !== id))
   }, [])
 
-  return { entries, status, save, remove }
+  return useMemo(() => ({ entries, status, save, remove }), [entries, status, save, remove])
 }

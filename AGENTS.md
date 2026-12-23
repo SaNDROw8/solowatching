@@ -5,17 +5,17 @@ A client-only React + TypeScript + Vite + Tailwind v4 app for tracking movies, T
 
 ## Layout
 - `src/navigation.ts`: the single source of truth for pages (`PageId`, label, path, icon, description). To add a page, add it here and add a case in `renderPage` in `src/App.tsx`.
-- `src/hooks/useRoute.ts`: a minimal History API router (`pathname`, `navigate`). Unknown paths fall back to the Dashboard. `netlify.toml` has the SPA rewrite.
+- `src/hooks/useRoute.ts`: a minimal History API router (`pathname`, `hash`, `navigate`). Unknown paths fall back to the Dashboard.
 - `src/components/layout/`: `Sidebar` (fixed on `lg+`, a drawer on smaller screens), `Header` (breadcrumb, page heading, search with Ctrl/⌘+K), `Logo`.
 - `src/components/ui/`: small reusable primitives (`Card`, `Button`, `EmptyState`, `SectionCard`, `StatCard`, `FilterTabs`).
 - `src/media.ts`: the `MediaEntry` type, categories (`movie`, `series`, `anime`), and statuses (`planned`, `watching`, `completed`, `on-hold`, `dropped`) with their labels.
 - `src/lib/mediaDb.ts`: a minimal IndexedDB wrapper (database `solowatching`, store `media`). Posters are stored as `Blob`s on the entry.
 - `src/hooks/useMediaLibrary.ts`: loads the library once in `App` and exposes `save` and `remove`. Entries are passed down as props.
 - `src/components/media/`: `MediaCard`, `MediaListItem`, `Poster`, `StatusBadge`, and `MediaFormDialog`, the add/edit form. `App` renders it once and pages open it through `onAdd` and `onOpen`.
-- `src/pages/`: one file per page. `LibraryPage` is shared by My Library, Movies, TV Series, and Anime.
+- `src/pages/`: one file per page. `LibraryPage` is the single Library section with all titles; it filters by category (Movies, TV Series, Anime), status, and search. There are no separate category pages or nav items.
 
 ## Conventions
-- Theme tokens live in `src/index.css` under `@theme`: `canvas`, `sidebar`, `card`, `primary`, `secondary`, `ink`, `muted`. Use them (`bg-card`, `text-muted`) instead of hex values.
+- Theme tokens live in `src/index.css` under `@theme`: `canvas`, `sidebar`, `card`, `line`, `primary`, `secondary`, `ink`, `muted`. Use them (`bg-card`, `border-line`, `text-muted`) instead of hex values. Keep the look flat and minimal: hairline `border-line` borders, no decorative gradients, glows, or backdrop blur.
 - Keep components small and typed with explicit props interfaces. Use local `useState`, not a global state library.
 - Never show fake media records or invented statistics. When data is missing, show an empty state.
 - Search state lives in `App` and is passed to the library pages, which filter by title.

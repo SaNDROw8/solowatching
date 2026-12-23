@@ -16,14 +16,14 @@ interface StatisticsProps {
 
 export function Statistics({ total }: StatisticsProps) {
   return (
-    <div className="space-y-6">
-      <p className="rounded-xl border border-white/[0.05] bg-white/[0.02] px-4 py-3 text-sm text-muted">
+    <div className="space-y-5">
+      <p className="rounded-lg border border-line bg-card px-4 py-3 text-sm text-muted">
         Statistics are generated from your own library.{' '}
         {total === 0
           ? 'Your library is currently empty, so there is nothing to measure yet.'
           : 'Charts for the titles you track are not available yet.'}
       </p>
-      <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
+      <div className="grid grid-cols-1 gap-5 lg:grid-cols-2">
         {PANELS.map(({ title, icon, text, wide }) => (
           <SectionCard key={title} title={title} icon={icon} className={wide ? 'lg:col-span-2' : ''}>
             <EmptyState compact icon={icon} title="No data yet" description={text} />

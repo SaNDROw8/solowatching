@@ -1,16 +1,31 @@
 @import "tailwindcss";
 
 @theme {
-  --color-canvas: #101016;
-  --color-sidebar: #151520;
-  --color-card: #1c1b29;
-  --color-primary: #9b7bff;
-  --color-secondary: #d58aff;
-  --color-ink: #f4f1fa;
-  --color-muted: #9692a5;
+  --color-canvas: #0e0e11;
+  --color-sidebar: #121216;
+  --color-card: #17171c;
+  --color-line: #26262e;
+  --color-primary: #9d9bf5;
+  --color-secondary: #c7c6f9;
+  --color-ink: #f2f2f5;
+  --color-muted: #9898a3;
 
   --font-sans: "Segoe UI Variable Text", "Segoe UI Variable", "Segoe UI", "Inter", system-ui, -apple-system, sans-serif;
   --font-display: "Segoe UI Variable Display", "Segoe UI Variable", "Segoe UI", "Inter", system-ui, -apple-system, sans-serif;
+
+  /* Subtle page transition between sections (opacity + transform only) */
+  --animate-page: page-enter 180ms ease-out;
+
+  @keyframes page-enter {
+    from {
+      opacity: 0;
+      transform: translateY(4px);
+    }
+    to {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  }
 }
 
 @layer base {
@@ -33,7 +48,7 @@
 
   * {
     scrollbar-width: thin;
-    scrollbar-color: #2a2840 transparent;
+    scrollbar-color: var(--color-line) transparent;
   }
 }
 

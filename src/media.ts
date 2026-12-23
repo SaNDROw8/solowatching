@@ -44,11 +44,11 @@ export interface MediaStatusInfo {
 }
 
 export const MEDIA_STATUSES: Record<MediaStatus, MediaStatusInfo> = {
-  planned: { label: 'Planned', badge: 'border-sky-400/30 bg-sky-400/15 text-sky-300' },
-  watching: { label: 'Watching', badge: 'border-primary/35 bg-primary/20 text-primary' },
-  completed: { label: 'Completed', badge: 'border-emerald-400/30 bg-emerald-400/15 text-emerald-300' },
-  'on-hold': { label: 'On Hold', badge: 'border-amber-400/30 bg-amber-400/15 text-amber-300' },
-  dropped: { label: 'Dropped', badge: 'border-rose-400/30 bg-rose-400/15 text-rose-300' },
+  planned: { label: 'Planned', badge: 'bg-sky-400/10 text-sky-300' },
+  watching: { label: 'Watching', badge: 'bg-primary/15 text-primary' },
+  completed: { label: 'Completed', badge: 'bg-emerald-400/10 text-emerald-300' },
+  'on-hold': { label: 'On Hold', badge: 'bg-amber-400/10 text-amber-300' },
+  dropped: { label: 'Dropped', badge: 'bg-rose-400/10 text-rose-300' },
 }
 
 export const MEDIA_STATUS_IDS = Object.keys(MEDIA_STATUSES) as MediaStatus[]

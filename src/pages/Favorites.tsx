@@ -1,4 +1,5 @@
 import { Heart } from 'lucide-react'
+import { useMemo } from 'react'
 import { MediaCard } from '../components/media/MediaCard'
 import { Card } from '../components/ui/Card'
 import { EmptyState } from '../components/ui/EmptyState'
@@ -10,7 +11,7 @@ interface FavoritesProps {
 }
 
 export function Favorites({ entries, onOpen }: FavoritesProps) {
-  const favorites = entries.filter((e) => e.favorite)
+  const favorites = useMemo(() => entries.filter((e) => e.favorite), [entries])
 
   if (favorites.length === 0) {
     return (
@@ -25,7 +26,7 @@ export function Favorites({ entries, onOpen }: FavoritesProps) {
   }
 
   return (
-    <div className="grid grid-cols-2 gap-4 sm:grid-cols-3 md:grid-cols-4 xl:grid-cols-5 2xl:grid-cols-6">
+    <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 sm:gap-4 md:grid-cols-4 xl:grid-cols-5 2xl:grid-cols-6">
       {favorites.map((entry) => (
         <MediaCard key={entry.id} entry={entry} onOpen={onOpen} />
       ))}

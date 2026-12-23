@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { memo, useEffect, useState } from 'react'
 import { MEDIA_TYPES, type MediaType } from '../../media'
 
 interface PosterProps {
@@ -10,30 +10,36 @@ interface PosterProps {
 }
 
 /** Shows a locally chosen poster image, or the category icon when there isn't one. */
-export function Poster({ poster, type, title, className = '', iconClassName = 'size-8' }: PosterProps) {
-  const [url, setUrl] = useState<string>()
+export const Poster = memo(function Poster({ poster, type, title, className = '', iconClassName = 'size-8' }: PosterProps) {
+  const [loaded, setLoaded] = useState<{ blob: Blob; url: string }>()
 
   useEffect(() => {
-    if (!poster) {
-      setUrl(undefined)
-      return
-    }
-    const objectUrl = URL.createObjectURL(poster)
-    setUrl(objectUrl)
-    return () => URL.revokeObjectURL(objectUrl)
+    if (!poster) return
+    const url = URL.createObjectURL(poster)
+    setLoaded({ blob: poster, url })
+    return () => URL.revokeObjectURL(url)
   }, [poster])
 
+  // Only use the URL while it belongs to the current poster, so a revoked URL is never rendered
+  const url = poster && loaded?.blob === poster ? loaded.url : undefined
   const Icon = MEDIA_TYPES[type].icon
 
   return (
-    <div className={`relative overflow-hidden bg-gradient-to-br from-primary/15 via-sidebar to-secondary/10 ${className}`}>
+    <div className={`relative overflow-hidden bg-sidebar ${className}`}>
       {url ? (
-        <img src={url} alt={`Poster for ${title}`} className="absolute inset-0 size-full object-cover" />
+        <img
+          src={url}
+          alt={`Poster for ${title}`}
+          loading="lazy"
+          decoding="async"
+          draggable={false}
+          className="absolute inset-0 size-full object-cover"
+        />
       ) : (
-        <div className="absolute inset-0 grid place-items-center text-primary/60">
+        <div className="absolute inset-0 grid place-items-center text-muted/50">
           <Icon className={iconClassName} strokeWidth={1.5} aria-hidden />
         </div>
       )}
     </div>
   )
-}
+})
