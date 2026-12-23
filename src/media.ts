@@ -24,7 +24,7 @@ export interface MediaEntry {
   updatedAt: number
 }
 
-export interface MediaTypeInfo {
+interface MediaTypeInfo {
   label: string
   icon: LucideIcon
 }
@@ -37,7 +37,7 @@ export const MEDIA_TYPES: Record<MediaType, MediaTypeInfo> = {
 
 export const MEDIA_TYPE_IDS = Object.keys(MEDIA_TYPES) as MediaType[]
 
-export interface MediaStatusInfo {
+interface MediaStatusInfo {
   label: string
   /** Tailwind classes for the status badge */
   badge: string

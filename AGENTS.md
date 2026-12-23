@@ -15,7 +15,7 @@ A client-only React + TypeScript + Vite + Tailwind v4 app for tracking movies, T
 - `src/pages/`: one file per page. `LibraryPage` is the single Library section with all titles; it filters by category (Movies, TV Series, Anime), status, and search. There are no separate category pages or nav items.
 
 ## Conventions
-- Theme tokens live in `src/index.css` under `@theme`: `canvas`, `sidebar`, `card`, `line`, `primary`, `secondary`, `ink`, `muted`. Use them (`bg-card`, `border-line`, `text-muted`) instead of hex values. Keep the look flat and minimal: hairline `border-line` borders, no decorative gradients, glows, or backdrop blur.
+- Theme tokens live in `src/index.css` under `@theme`: `canvas`, `sidebar`, `card`, `line`, `primary`, `ink`, `muted`. Use them (`bg-card`, `border-line`, `text-muted`) instead of hex values. Keep the look flat and minimal: hairline `border-line` borders, no decorative gradients, glows, or backdrop blur.
 - Keep components small and typed with explicit props interfaces. Use local `useState`, not a global state library.
 - Never show fake media records or invented statistics. When data is missing, show an empty state.
 - Search state lives in `App` and is passed to the library pages, which filter by title.

@@ -2,7 +2,7 @@ import { useCallback, useEffect, useMemo, useState } from 'react'
 import { deleteMedia, getAllMedia, putMedia } from '../lib/mediaDb'
 import { byNewest, type MediaEntry } from '../media'
 
-export type LibraryStatus = 'loading' | 'ready' | 'error'
+type LibraryStatus = 'loading' | 'ready' | 'error'
 
 /** Loads the library from IndexedDB and keeps React state in sync with every change. */
 export function useMediaLibrary() {
