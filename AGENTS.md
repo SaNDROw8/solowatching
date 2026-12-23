@@ -6,8 +6,8 @@ A client-only React + TypeScript + Vite + Tailwind v4 app for tracking movies, T
 ## Layout
 - `src/navigation.ts`: the single source of truth for pages (`PageId`, label, path, icon, description). To add a page, add it here and add a case in `renderPage` in `src/App.tsx`.
 - `src/hooks/useRoute.ts`: a minimal History API router (`pathname`, `hash`, `navigate`). Unknown paths fall back to the Dashboard.
-- `src/components/layout/`: `Sidebar` (fixed on `lg+`, a drawer on smaller screens), `Header` (breadcrumb, page heading, search with Ctrl/⌘+K), `Logo`.
-- `src/components/ui/`: small reusable primitives (`Card`, `Button`, `EmptyState`, `SectionCard`, `StatCard`, `FilterTabs`).
+- `src/components/layout/`: `Sidebar` (flat list, fixed on `lg+`, a drawer on smaller screens), `Header` (page heading and search with Ctrl/⌘+K), `Logo`.
+- `src/components/ui/`: small reusable primitives (`AppLink`, `Card`, `Button`, `EmptyState`, `SectionCard`, `StatCard`, `FilterTabs`).
 - `src/media.ts`: the `MediaEntry` type, categories (`movie`, `series`, `anime`), and statuses (`planned`, `watching`, `completed`, `on-hold`, `dropped`) with their labels.
 - `src/lib/mediaDb.ts`: a minimal IndexedDB wrapper (database `solowatching`, store `media`). Posters are stored as `Blob`s on the entry.
 - `src/hooks/useMediaLibrary.ts`: loads the library once in `App` and exposes `save` and `remove`. Entries are passed down as props.
@@ -18,4 +18,4 @@ A client-only React + TypeScript + Vite + Tailwind v4 app for tracking movies, T
 - Theme tokens live in `src/index.css` under `@theme`: `canvas`, `sidebar`, `card`, `line`, `primary`, `ink`, `muted`. Use them (`bg-card`, `border-line`, `text-muted`) instead of hex values. Keep the look flat and minimal: hairline `border-line` borders, no decorative gradients, glows, or backdrop blur.
 - Keep components small and typed with explicit props interfaces. Use local `useState`, not a global state library.
 - Never show fake media records or invented statistics. When data is missing, show an empty state.
-- Search state lives in `App` and is passed to the library pages, which filter by title.
+- Search state lives in `App` and is passed to the Library page, which filters by title.
