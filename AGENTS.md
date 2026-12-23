@@ -1,5 +1,7 @@
 # AGENTS.md — SoloWatching
 
+> Detailed architecture, environment quirks, git/PR state, and cleanup notes: see `PROJECT_CONTEXT.md`.
+
 ## What this is
 A client-only React + TypeScript + Vite + Tailwind v4 app for tracking movies, TV series, and anime. It is a personal tracker, **not** a streaming platform: no playback or streaming. Titles are entered **manually** through a form and stored in the browser's **IndexedDB**. Posters may only come from local files the user picks. Don't add auth, a backend, cloud databases, paid services, external APIs, media catalogs, metadata lookups, online search, or poster downloads unless the user asks for them.
 

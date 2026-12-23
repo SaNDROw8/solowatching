@@ -1,0 +1,136 @@
+# PROJECT_CONTEXT.md — fast recall notes for agents
+
+Working memory for SoloWatching after a redesign. Read this together with `AGENTS.md` before making changes.
+
+## 1. What the app is
+- SoloWatching: a personal tracker for movies, TV series, and anime. **Not** a streaming/playback app.
+- Titles are entered manually through one form and stored only in the browser's IndexedDB (`solowatching` / store `media`). Posters are local image files stored as `Blob`s on the entry.
+- No backend, auth, cloud DB, external APIs, catalogs, metadata lookups, online search, or poster downloads. Do not add them unless the user asks.
+- Never show fake records or invented statistics; missing data = empty state.
+
+## 2. Stack and versions
+- React 19 (`react`/`react-dom` declared `^19.1.0`, installed 19.3.1), TypeScript `~5.9.2` (installed 5.9.3), Vite `^7.1.5` (installed 7.3.8).
+- Tailwind CSS v4 via `@tailwindcss/vite` (`^4.1.13`, installed 4.3.5).
+- Icons: `lucide-react` `^0.544.0`.
+- No router library, no global state library. `tsconfig.json`: ES2022, bundler resolution, strict, noUnusedLocals/Parameters.
+- `vite.config.ts`: react + tailwindcss plugins, `build.target: 'es2022'`.
+
+## 3. Local environment quirks
+- Windows + PowerShell. Node/npm are **not** on default PATH in the tool shell:
+  - `C:\Program Files\nodejs\node.exe`, `C:\Program Files\nodejs\npm.cmd`
+  - Example: `$env:Path = "C:\Program Files\nodejs;$env:Path"; & "C:\Program Files\nodejs\npm.cmd" run dev -- --strictPort`
+  - Type-check without npm: `& "C:\Program Files\nodejs\node.exe" ".\node_modules\typescript\bin\tsc" --noEmit`
+- Git installed at `C:\Program Files\Git\cmd\git.exe` (not on default PATH; prepend `C:\Program Files\Git\cmd`).
+- GitHub CLI at `C:\Program Files\GitHub CLI\gh.exe`; logged in as `SaNNNDRO` (keyring, repo scope). Repo-local git identity: `SaNNNDRO` / `SaNNNDRO@users.noreply.github.com` (no global `~/.gitconfig`).
+- Dev server is normally running in background at **http://localhost:5173/** (`npm run dev -- --strictPort`). If it is not, start it the same way.
+- Quirk: after several rapid file edits Vite sometimes served a stale transformed module until restarted; if browser output looks stale, kill the Vite process listening on 5173 and restart.
+- Temp dir for scratch files: `C:\Users\sandro\AppData\Local\Temp\opencode` (e.g. PR body files).
+- Browser verification available via the `browser` skill (`tools.browser.*` in code mode; in-app Chromium viewport ~1000px wide, `prefers-reduced-motion: reduce` is active there, so CSS animations report duration `0s`).
+
+## 4. Git / GitHub workflow (IMPORTANT)
+- Remote: `origin` = `https://github.com/SaNNNDRO/solowatching-webapp.git`.
+- **Never push to `main` without explicit user approval.** All work goes through a PR:
+  - Current branch: `feature/minimal-ui` (tracks `origin/feature/minimal-ui`).
+  - Open PR: **#2** https://github.com/SaNNNDRO/solowatching-webapp/pull/2 → base `main`.
+  - `main` and `origin/main` are at `50cdc10` (untouched by us).
+- Branch commits (oldest → newest):
+  - `ba47038` Minimalist UI, simplified navigation, single Library section
+  - `b1265ff` Remove Netlify configuration
+  - `eb4c6e9` Remove unused theme token and internal exports
+  - `f923596` Remove Claude local config and refresh agent docs
+- `.gitignore`: `node_modules/`, `dist/`, `.env`, `.env.*`, `*.log`, `.DS_Store`.
+- `netlify.toml` is deleted from the working tree; old commits in history still contain it and an "Initial commit via Netlify" commit (history not rewritten).
+- Old merged remote branch `origin/agent-to-solowatching-9890` still exists; deleting/rewriting history requires explicit user approval.
+- Pushing routine: `git add -A`, commit, `git push` (gh credential helper is configured via `gh auth setup-git`; prepend Git and gh dirs to PATH).
+
+## 5. Commands
+- `npm run dev` — Vite dev server.
+- `npm run build` — `tsc --noEmit && vite build` (writes `dist/`, remove it after verifying if it did not exist before).
+- `npm run preview` — preview production build.
+
+## 6. File map and behavior
+### Entry / routing / shell
+- `index.html` — root div, `lang="en"`, favicon `/favicon.svg`, `color-scheme: dark`, `theme-color: #0e0e11`.
+- `src/main.tsx` — `createRoot` + `StrictMode`, imports `./index.css`.
+- `src/navigation.ts` — single source of truth for pages.
+  - `PageId = 'dashboard' | 'library' | 'favorites' | 'statistics' | 'settings'`.
+  - `NAV_ITEMS`: Dashboard `/` (LayoutDashboard), Library `/library` (Library), Favorites `/favorites` (Heart), Statistics `/statistics` (ChartColumn), Settings `/settings` (Settings).
+  - `findNavItem(pathname)` strips trailing slashes and falls back to Dashboard; removed old routes `/movies`, `/series`, `/anime` now show Dashboard.
+- `src/hooks/useRoute.ts` — minimal History API router tracking `{ pathname, hash }`, listens to `popstate`; `navigate(path)` parses URL, no-ops when path+hash already current, `pushState`, updates state, scrolls to top.
+- `src/App.tsx` — main shell.
+  - Lazy chunks via `React.lazy`: `Dashboard`, `LibraryPage`, `Favorites`, `Statistics`, `Settings`, `MediaFormDialog` (named exports mapped with `.then(m => ({ default: m.X }))`).
+  - State: `search` (Header input) + `deferredSearch = useDeferredValue(search)` used for filtering; `menuOpen`; `form` = `{mode:'closed'} | {mode:'add', type} | {mode:'edit', entry}`; `library = useMediaLibrary()`.
+  - `page = useMemo(() => findNavItem(pathname), [pathname])`; sets `document.title` (`SoloWatching` on dashboard, else `${label} · SoloWatching`).
+  - Stable callbacks: `openAdd(type = 'movie')`, `openEdit(entry)`, `closeForm`, `openMenu`, `closeMenu`; `content = useMemo(renderPage(...), [...])`.
+  - `renderPage` switch: Dashboard gets `entries,onNavigate,onAdd,onOpen`; Library `LibraryPage key={hash}` gets `entries,search,onAdd,onOpen`; Favorites `entries,onOpen`; Statistics `total={entries.length}`; Settings none.
+  - Layout: `<Sidebar activeId open onClose onNavigate>`; `<div className="lg:pl-60">`; sticky `Header`; `<main className="mx-auto max-w-7xl px-5 py-6 sm:px-8">`.
+  - IDB error banner (`role="alert"`), loading text while `library.status === 'loading'`, `<Suspense fallback={<Loading label="Loading…" />}>` with `<div key={page.id} className="animate-page">{content}</div>` (short fade-in per section change; hash-only changes in Library don't replay page animation).
+  - Dialog rendered once outside main in its own `Suspense fallback={null}`, keyed by entry id or `'new'`; props `entry`, `defaultType`, `onSave=library.save`, `onDelete=library.remove`, `onClose=closeForm`.
+
+### Data layer
+- `src/media.ts` — types and helpers:
+  - `MediaType = 'movie' | 'series' | 'anime'`; `MediaStatus = 'planned' | 'watching' | 'completed' | 'on-hold' | 'dropped'`.
+  - `MediaEntry`: `id, type, title, status, year?, episodesWatched?, totalEpisodes?, rating? (1–10), notes?, favorite, poster?: Blob, createdAt, updatedAt`.
+  - `MEDIA_TYPES` labels: Movie / TV Series / Anime with lucide icons Film / Tv / Sparkles; `MEDIA_TYPE_IDS`.
+  - `MEDIA_STATUSES` labels Planned / Watching / Completed / On Hold / Dropped and flat badge classes (e.g. `planned: 'bg-sky-400/10 text-sky-300'`, `watching: 'bg-primary/15 text-primary'`, `completed: 'bg-emerald-400/10 text-emerald-300'`, `on-hold: 'bg-amber-400/10 text-amber-300'`, `dropped: 'bg-rose-400/10 text-rose-300'`); `MEDIA_STATUS_IDS`.
+  - `hasEpisodes(type)` true for series/anime; `formatProgress(entry)` → `"Ep 4 / 12"`, `"Ep 4"`, or undefined; `byNewest(a,b)` = `b.createdAt - a.createdAt`.
+  - `MediaTypeInfo` / `MediaStatusInfo` are internal (not exported).
+- `src/lib/mediaDb.ts` — IndexedDB wrapper: DB `solowatching` v1, store `media`, keyPath `id`; cached `dbPromise` (reset on failure to allow retry); `run(mode, action)` resolves on transaction complete; `getAllMedia()`, `putMedia(entry)`, `deleteMedia(id)`.
+- `src/hooks/useMediaLibrary.ts` — state `entries`, `status: 'loading' | 'ready' | 'error'` (internal type). On mount loads all, sorts `byNewest`, cancellation flag for unmount/StrictMode. `save(entry)` awaits `putMedia`, updates state (replace by id or prepend); `remove(id)` awaits `deleteMedia`, filters state. Returns memoized `{ entries, status, save, remove }`.
+
+### Components
+- `src/components/layout/Logo.tsx` — memo; accent square (`size-8 rounded-lg bg-primary`) with dark Play icon + wordmark "SoloWatching".
+- `src/components/layout/Sidebar.tsx` — memo; module-level `PRIMARY` (all NAV_ITEMS except statistics/settings) and `SECONDARY` (statistics, settings) rendered as flat `<ul>` lists separated by `<hr className="my-3 border-line">`; no group headings. Fixed `w-60` aside (`bg-sidebar border-r border-line`), `-translate-x-full` → `translate-x-0` when open / `lg:translate-x-0`; overlay `bg-black/60` (no blur); Close X button; Escape closes drawer while open; nav uses `AppLink` (`onNavigate` then `onClose`); active = `bg-white/[0.06] font-medium text-ink`, icon `text-primary`; footer line "Stored locally in this browser." with HardDrive icon.
+- `src/components/layout/Header.tsx` — memo; sticky top (`z-20 border-b border-line bg-canvas`, opaque, no blur); mobile menu button; `h1` page label + description (no breadcrumb); search input (`type="search"`, placeholder "Search titles…", kbd "Ctrl K"); global keydown Ctrl/⌘+K focuses input.
+- `src/components/ui/AppLink.tsx` — `<a href={to}>` wrapper: lets Ctrl/Meta/Shift/Alt/middle click behave natively (new tab), otherwise `preventDefault` + `onNavigate(to)`.
+- `src/components/ui/Button.tsx` — variants: `primary` (`bg-primary text-canvas hover:bg-primary/90`), `ghost` (`border border-line text-ink hover:bg-white/[0.05]`), `danger` (`border border-rose-400/20 text-rose-300 hover:bg-rose-400/10`); base `rounded-lg px-3.5 py-2 text-sm font-medium transition-colors`.
+- `src/components/ui/Card.tsx` — `rounded-xl border border-line bg-card`.
+- `src/components/ui/EmptyState.tsx` — optional `compact`, `action`; flat icon box `rounded-xl border border-line bg-sidebar text-muted`.
+- `src/components/ui/SectionCard.tsx` — Card with header (muted icon + title) + optional `aside`, `border-b border-line`.
+- `src/components/ui/StatCard.tsx` — memo; label, value, hint, icon; if `href` + `onNavigate` provided renders `AppLink` (hover border `hover:border-primary/40`), else plain div; flat card styles inline.
+- `src/components/ui/FilterTabs.tsx` — generic segmented control (`role="tablist"`, buttons `role="tab"`, `aria-selected`); active `bg-card text-ink`, inactive `text-muted hover:text-ink`; container `rounded-lg border border-line bg-sidebar p-1`.
+- `src/components/media/Poster.tsx` — memo; creates object URL in effect for `poster` Blob storing `{ blob, url }` state so a revoked URL is never rendered; revokes on cleanup; `<img loading="lazy" decoding="async" draggable={false}>`; fallback = category icon on `bg-sidebar`.
+- `src/components/media/StatusBadge.tsx` — flat rounded-md colored label from `MEDIA_STATUSES`.
+- `src/components/media/MediaCard.tsx` — memo; poster `aspect-[2/3] w-full border-b border-line`; favorite heart badge top-right (`bg-canvas/80 text-primary`); episode progress 2px line at poster bottom (`bg-primary`); body: title line-clamp-2, meta `type · year · progress`, bottom row StatusBadge + rating (`Star` amber + `8 / 10`); button with `aria-label="Edit {title}"`, `onOpen(entry)`, hover border only.
+- `src/components/media/MediaListItem.tsx` — memo; compact dashboard row: poster `h-12 w-8 rounded border border-line`, title, meta, StatusBadge; hover `bg-white/[0.03]`.
+- `src/components/media/MediaFormDialog.tsx` — native `<dialog>` with `showModal()` on mount; `Draft` string-state form; fields: poster file picker (image/*, max 10 MB, preview + remove), Title (required, maxLength 200, autoFocus), Category select, Status select, Year (optional whole 1870..currentYear+10), Rating select (1–10 / Not rated), Episodes watched & Total episodes (only when `hasEpisodes`, whole numbers, watched ≤ total), Notes (max 2000), Mark as favorite checkbox. On submit builds `MediaEntry` (`crypto.randomUUID()` for new, keeps `createdAt` on edit, `updatedAt = Date.now()`), `onSave` then `onClose`; error handling with `busy` flag; delete calls `window.confirm` then `onDelete(entry.id)`; footer Cancel / Add to library or Save changes / Remove title.
+
+### Pages
+- `src/pages/Dashboard.tsx` — single-pass `useMemo` over newest-first entries computes stats + watching list (all watching) + favorites (first 5) + recent (first 5). Intro Card "Your watchlist starts here." with copy and buttons `Add a title` (onAdd) and `Open Library` (ghost, navigate `/library`). Four StatCards with links: Total titles → `/library`, Completed → `/library#completed`, Watching → `/library#watching`, Planned → `/library#planned`. Three SectionCards (Currently watching, Recently added, Favorites) each with "View all" AppLink aside (`/library#watching`, `/library`, `/favorites`) and EmptyState when empty; list uses `MediaListItem` in `ul.divide-y divide-line`.
+- `src/pages/LibraryPage.tsx` — single Library section with all titles.
+  - `TYPE_LABELS` (`movie: Movies, series: TV Series, anime: Anime`) / `TYPE_NOUNS` (movies/series/anime/titles); `TYPE_FILTERS` = All + labels; `STATUS_FILTERS` = All + status labels.
+  - State: `typeFilter` (default All), `statusFilter` initialized via `initialStatusFilter()` from `window.location.hash` matched against status ids (`#watching`, `#completed`, etc.; unknown → All).
+  - Filtering: `inSection` (by type) and `visible` (status + case-insensitive title search) via `useMemo`.
+  - UI: row 1 = category FilterTabs + count (`N titles`/`N movies` etc.) + `Add title` button; row 2 = status FilterTabs. Manual filter change calls `clearHash()` (`history.replaceState` to pathname without hash) then sets state. Grid `grid-cols-2 gap-3 sm:grid-cols-3 sm:gap-4 md:grid-cols-4 xl:grid-cols-5 2xl:grid-cols-6` of `MediaCard`; otherwise `Card` with `EmptyState` variants (search miss, empty section for chosen category, empty status filter); uses `Library` and `SearchX` icons.
+- `src/pages/Favorites.tsx` — memoized filter of `favorite` entries → same grid of `MediaCard` or `EmptyState` in Card.
+- `src/pages/Statistics.tsx` — info banner; 4 placeholder `SectionCard`s with compact `EmptyState` ("No data yet", descriptions): Watch activity, By media type, Time spent, Milestones. Explicitly says charts are not available yet — no invented numbers.
+- `src/pages/Settings.tsx` — static groups rendered from module const `GROUPS`: Appearance (Theme: Dark, Accent color: Indigo), Data & storage (Storage location: This browser, Import & export: Coming soon), About (Version: 0.1.0, Account: Not required).
+
+## 7. Styling system
+- All theme tokens in `src/index.css` `@theme`:
+  - `--color-canvas: #0e0e11`, `--color-sidebar: #121216`, `--color-card: #17171c`, `--color-line: #26262e`, `--color-primary: #9d9bf5`, `--color-ink: #f2f2f5`, `--color-muted: #9898a3`.
+  - `--font-sans` / `--font-display`: Segoe UI Variable → Segoe UI → Inter → system fallbacks.
+  - `--animate-page: page-enter 180ms ease-out` with `@keyframes page-enter` (opacity 0→1, translateY 4px→0).
+- Base layer: dark color-scheme, body `bg-canvas font-sans text-ink antialiased`, selection `color-mix(primary 40%)`, `:focus-visible` 2px primary outline, thin scrollbar colored `--color-line`.
+- `@media (prefers-reduced-motion: reduce)` zeroes animation/transition durations globally.
+- Design rules: flat minimalist dark UI; use tokens (not hex) and `border-line` hairlines; no gradients, glows, blur/backdrop-filter, decorative shadows, or lift-on-hover; hover = border/color change; compact spacing; `rounded-lg`/`rounded-xl`.
+- Responsive: sidebar fixed on `lg+`, off-canvas drawer with overlay/hamburger/X/Escape below `lg`; grids scale 2→6 columns.
+
+## 8. Performance measures already in place
+- Route-level code splitting: pages + MediaFormDialog are separate Vite chunks (initial bundle ~76 KB gzip, mostly React).
+- Memoized components (`Sidebar`, `Header`, `Logo`, `Poster`, `StatCard`, `MediaCard`, `MediaListItem`), `useCallback`/`useMemo` in App/pages, deferred search (`useDeferredValue`), memoized filters, single-pass dashboard aggregation.
+- Lazy poster images (`loading="lazy"`, `decoding="async"`), correct object URL cleanup.
+- No `backdrop-filter` or large blur filters; page animation uses only opacity/transform; opaque sticky header.
+- `build.target: 'es2022'`; `StatCard` uses inline flat styles to avoid re-render-heavy wrappers.
+
+## 9. Verification done
+- `tsc --noEmit` passes (exit 0).
+- `vite build` succeeds with per-page chunks.
+- Browser checks (dev server): Dashboard, Library category/status filters and counts, `/library#watching` deep link, tab click clears hash, Favorites, Statistics, Settings, Add dialog open/close — no console errors.
+- The test browser's IndexedDB has no user media entries (empty library state).
+
+## 10. History / cleanup state and pending decisions
+- Redesign done on `feature/minimal-ui` (see commits in section 4), PR #2 open, not merged.
+- Removed: `netlify.toml` (and AGENTS mention), `CLAUDE.local.md`, unused `--color-secondary` token, unused exports.
+- Docs updated: `README.md` (pages list, single Library filters), `AGENTS.md` (tokens, flat minimal rules, layout, Library single section, AppLink).
+- Optional items awaiting explicit user approval: rewrite git history to purge Netlify commits (requires force-push to `main`), delete old merged remote branch `agent-to-solowatching-9890`, remove/refine placeholder Statistics & Settings stubs.
