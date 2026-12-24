@@ -26,9 +26,10 @@ interface PageContext {
   navigate: (path: string) => void
   openAdd: (type?: MediaType) => void
   openEdit: (entry: MediaEntry) => void
+  restore: (entries: MediaEntry[]) => Promise<void>
 }
 
-function renderPage(page: NavItem, { entries, search, hash, navigate, openAdd, openEdit }: PageContext) {
+function renderPage(page: NavItem, { entries, search, hash, navigate, openAdd, openEdit, restore }: PageContext) {
   switch (page.id) {
     case 'dashboard':
       return <Dashboard entries={entries} onNavigate={navigate} onAdd={() => openAdd()} onOpen={openEdit} />
@@ -48,7 +49,7 @@ function renderPage(page: NavItem, { entries, search, hash, navigate, openAdd, o
     case 'statistics':
       return <Statistics total={entries.length} />
     case 'settings':
-      return <Settings entries={entries} />
+      return <Settings entries={entries} onRestore={restore} />
   }
 }
 
@@ -81,8 +82,17 @@ export default function App() {
   const closeMenu = useCallback(() => setMenuOpen(false), [])
 
   const content = useMemo(
-    () => renderPage(page, { entries: library.entries, search: deferredSearch, hash, navigate, openAdd, openEdit }),
-    [page, library.entries, deferredSearch, hash, navigate, openAdd, openEdit],
+    () =>
+      renderPage(page, {
+        entries: library.entries,
+        search: deferredSearch,
+        hash,
+        navigate,
+        openAdd,
+        openEdit,
+        restore: library.restore,
+      }),
+    [page, library.entries, library.restore, deferredSearch, hash, navigate, openAdd, openEdit],
   )
 
   return (

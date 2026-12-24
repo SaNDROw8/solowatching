@@ -53,3 +53,17 @@ export async function putMedia(entry: MediaEntry): Promise<void> {
 export async function deleteMedia(id: string): Promise<void> {
   await run('readwrite', (store) => store.delete(id))
 }
+
+/** Replaces the whole library in one transaction (used when restoring a backup). */
+export async function replaceAllMedia(entries: MediaEntry[]): Promise<void> {
+  const db = await openDb()
+  await new Promise<void>((resolve, reject) => {
+    const tx = db.transaction(STORE, 'readwrite')
+    const store = tx.objectStore(STORE)
+    store.clear()
+    for (const entry of entries) store.put(entry)
+    tx.oncomplete = () => resolve()
+    tx.onerror = () => reject(tx.error ?? new Error('The library could not be restored.'))
+    tx.onabort = () => reject(tx.error ?? new Error('The restore was cancelled.'))
+  })
+}

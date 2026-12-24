@@ -1,8 +1,8 @@
-import { Database, Download, Info, Palette, type LucideIcon } from 'lucide-react'
-import { useEffect, useState, type ReactNode } from 'react'
+import { Database, Download, Info, Palette, Upload, type LucideIcon } from 'lucide-react'
+import { useEffect, useRef, useState, type ReactNode } from 'react'
 import { Button } from '../components/ui/Button'
 import { Card } from '../components/ui/Card'
-import { downloadLibraryBackup } from '../lib/backup'
+import { downloadLibraryBackup, parseLibraryBackup } from '../lib/backup'
 import { getStoragePersistence, requestPersistentStorage, type StoragePersistence } from '../lib/storage'
 import type { MediaEntry } from '../media'
 
@@ -47,7 +47,7 @@ function SettingRow({ label, description, value, action }: SettingRowProps) {
         <p className="text-sm font-medium text-ink">{label}</p>
         <p className="mt-0.5 text-xs text-muted">{description}</p>
       </div>
-      <div className="flex shrink-0 items-center gap-2">
+      <div className="flex shrink-0 flex-wrap items-center justify-end gap-2">
         {value && (
           <span className="rounded-md border border-line bg-sidebar px-2.5 py-1 text-xs font-medium text-muted">
             {value}
@@ -78,19 +78,23 @@ function SettingGroup({ title, icon: Icon, children }: SettingGroupProps) {
 
 interface SettingsProps {
   entries: MediaEntry[]
+  onRestore: (entries: MediaEntry[]) => Promise<void>
 }
 
 type BackupStatus =
   | { state: 'idle' }
   | { state: 'saving' }
   | { state: 'saved'; filename: string }
+  | { state: 'importing' }
+  | { state: 'imported'; count: number; filename: string }
   | { state: 'error'; message: string }
 
-export function Settings({ entries }: SettingsProps) {
+export function Settings({ entries, onRestore }: SettingsProps) {
   const [persistence, setPersistence] = useState<PersistenceDisplay>('checking')
   const [requesting, setRequesting] = useState(false)
   const [declined, setDeclined] = useState(false)
   const [backup, setBackup] = useState<BackupStatus>({ state: 'idle' })
+  const fileRef = useRef<HTMLInputElement>(null)
 
   useEffect(() => {
     let cancelled = false
@@ -127,6 +131,42 @@ export function Settings({ entries }: SettingsProps) {
     }
   }
 
+  const chooseBackupFile = () => {
+    setBackup({ state: 'idle' })
+    fileRef.current?.click()
+  }
+
+  const importBackup = async (file: File | undefined) => {
+    if (!file) return
+    setBackup({ state: 'importing' })
+    try {
+      const restored = parseLibraryBackup(await file.text())
+      if (restored.length === 0) throw new Error('This backup does not contain any titles.')
+      if (entries.length > 0) {
+        const current = `${entries.length} ${entries.length === 1 ? 'title' : 'titles'}`
+        const incoming = `${restored.length} ${restored.length === 1 ? 'title' : 'titles'}`
+        const confirmed = window.confirm(
+          `Replace your current library (${current}) with ${incoming} from "${file.name}"?`,
+        )
+        if (!confirmed) {
+          setBackup({ state: 'idle' })
+          return
+        }
+      }
+      await onRestore(restored)
+      setBackup({ state: 'imported', count: restored.length, filename: file.name })
+    } catch (error) {
+      setBackup({
+        state: 'error',
+        message: error instanceof Error ? error.message : 'The backup could not be imported.',
+      })
+    } finally {
+      if (fileRef.current) fileRef.current.value = ''
+    }
+  }
+
+  const backupBusy = backup.state === 'saving' || backup.state === 'importing'
+
   const persistenceInfo = PERSISTENCE_INFO[persistence]
   const persistenceDescription =
     declined && persistence === 'best-effort' ? DECLINED_DESCRIPTION : persistenceInfo.description
@@ -160,10 +200,16 @@ export function Settings({ entries }: SettingsProps) {
           label="Backup"
           description={
             <>
-              Download a JSON file with all your titles, progress, ratings, notes and posters.
+              Download a JSON backup of your titles, progress, ratings, notes and posters, or import one to restore
+              your library.
               {backup.state === 'saved' && (
                 <span role="status" className="mt-1 block text-emerald-300">
                   Backup downloaded as {backup.filename}.
+                </span>
+              )}
+              {backup.state === 'imported' && (
+                <span role="status" className="mt-1 block text-emerald-300">
+                  Imported {backup.count} {backup.count === 1 ? 'title' : 'titles'} from {backup.filename}.
                 </span>
               )}
               {backup.state === 'error' && (
@@ -175,15 +221,28 @@ export function Settings({ entries }: SettingsProps) {
           }
           value={entries.length === 0 ? 'Empty' : `${entries.length} ${entries.length === 1 ? 'title' : 'titles'}`}
           action={
-            <Button
-              variant="ghost"
-              onClick={saveBackup}
-              disabled={entries.length === 0 || backup.state === 'saving'}
-              title={entries.length === 0 ? 'Add titles to your library before downloading a backup.' : undefined}
-            >
-              <Download className="size-4" aria-hidden />
-              {backup.state === 'saving' ? 'Preparing…' : 'Download backup'}
-            </Button>
+            <>
+              <Button
+                variant="ghost"
+                onClick={saveBackup}
+                disabled={entries.length === 0 || backupBusy}
+                title={entries.length === 0 ? 'Add titles to your library before downloading a backup.' : undefined}
+              >
+                <Download className="size-4" aria-hidden />
+                {backup.state === 'saving' ? 'Preparing…' : 'Download backup'}
+              </Button>
+              <Button variant="ghost" onClick={chooseBackupFile} disabled={backupBusy}>
+                <Upload className="size-4" aria-hidden />
+                {backup.state === 'importing' ? 'Importing…' : 'Import backup'}
+              </Button>
+              <input
+                ref={fileRef}
+                type="file"
+                accept=".json,application/json"
+                className="hidden"
+                onChange={(e) => void importBackup(e.target.files?.[0])}
+              />
+            </>
           }
         />
       </SettingGroup>

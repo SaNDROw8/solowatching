@@ -1,4 +1,5 @@
-import type { MediaEntry } from '../media'
+import type { MediaEntry, MediaStatus, MediaType } from '../media'
+import { MEDIA_STATUS_IDS, MEDIA_TYPE_IDS } from '../media'
 
 export const BACKUP_APP = 'SoloWatching'
 export const BACKUP_VERSION = 1
@@ -71,4 +72,101 @@ export async function downloadLibraryBackup(entries: MediaEntry[]): Promise<stri
   }
 
   return filename
+}
+
+function isRecord(value: unknown): value is Record<string, unknown> {
+  return typeof value === 'object' && value !== null && !Array.isArray(value)
+}
+
+function dataUrlToBlob(dataUrl: string): Blob {
+  const match = /^data:([^;,]*)(;base64)?,(.*)$/s.exec(dataUrl)
+  if (!match || !match[2]) throw new Error('The poster image in the backup is invalid.')
+  const mime = match[1] || 'application/octet-stream'
+  let binary: string
+  try {
+    binary = atob(match[3].replace(/\s+/g, ''))
+  } catch {
+    throw new Error('The poster image in the backup is invalid.')
+  }
+  const bytes = new Uint8Array(binary.length)
+  for (let i = 0; i < binary.length; i += 1) bytes[i] = binary.charCodeAt(i)
+  return new Blob([bytes], { type: mime })
+}
+
+function parseEntry(value: unknown, index: number): MediaEntry {
+  const fail = (): never => {
+    throw new Error(`Backup entry ${index + 1} is invalid.`)
+  }
+  if (!isRecord(value)) return fail()
+
+  const { id, type, title, status, favorite, createdAt, updatedAt } = value
+  if (typeof id !== 'string' || id.trim() === '') return fail()
+  if (typeof type !== 'string' || !MEDIA_TYPE_IDS.includes(type as MediaType)) return fail()
+  if (typeof title !== 'string' || title.trim() === '') return fail()
+  if (typeof status !== 'string' || !MEDIA_STATUS_IDS.includes(status as MediaStatus)) return fail()
+  if (typeof favorite !== 'boolean') return fail()
+  if (typeof createdAt !== 'number' || !Number.isFinite(createdAt)) return fail()
+  if (typeof updatedAt !== 'number' || !Number.isFinite(updatedAt)) return fail()
+
+  const entry: MediaEntry = {
+    id,
+    type: type as MediaType,
+    title,
+    status: status as MediaStatus,
+    favorite,
+    createdAt,
+    updatedAt,
+  }
+
+  const { year, episodesWatched, totalEpisodes, rating, notes, poster } = value
+  if (year !== undefined) {
+    if (typeof year !== 'number' || !Number.isInteger(year)) return fail()
+    entry.year = year
+  }
+  if (episodesWatched !== undefined) {
+    if (typeof episodesWatched !== 'number' || !Number.isInteger(episodesWatched) || episodesWatched < 0) {
+      return fail()
+    }
+    entry.episodesWatched = episodesWatched
+  }
+  if (totalEpisodes !== undefined) {
+    if (typeof totalEpisodes !== 'number' || !Number.isInteger(totalEpisodes) || totalEpisodes < 0) {
+      return fail()
+    }
+    entry.totalEpisodes = totalEpisodes
+  }
+  if (rating !== undefined) {
+    if (typeof rating !== 'number' || !Number.isInteger(rating) || rating < 1 || rating > 10) return fail()
+    entry.rating = rating
+  }
+  if (notes !== undefined) {
+    if (typeof notes !== 'string') return fail()
+    entry.notes = notes
+  }
+  if (poster !== undefined) {
+    if (typeof poster !== 'string') return fail()
+    entry.poster = dataUrlToBlob(poster)
+  }
+
+  return entry
+}
+
+/** Parses and validates a backup file, converting embedded posters back to Blobs. */
+export function parseLibraryBackup(text: string): MediaEntry[] {
+  let data: unknown
+  try {
+    data = JSON.parse(text)
+  } catch {
+    throw new Error("This file isn't valid JSON.")
+  }
+  if (!isRecord(data) || data.app !== BACKUP_APP) {
+    throw new Error("This file isn't a SoloWatching backup.")
+  }
+  if (data.version !== BACKUP_VERSION) {
+    throw new Error('This backup version is not supported.')
+  }
+  if (!Array.isArray(data.entries)) {
+    throw new Error("This file isn't a SoloWatching backup.")
+  }
+  return data.entries.map(parseEntry)
 }

@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useState } from 'react'
-import { deleteMedia, getAllMedia, putMedia } from '../lib/mediaDb'
+import { deleteMedia, getAllMedia, putMedia, replaceAllMedia } from '../lib/mediaDb'
 import { requestPersistentStorage } from '../lib/storage'
 import { byNewest, type MediaEntry } from '../media'
 
@@ -42,5 +42,14 @@ export function useMediaLibrary() {
     setEntries((prev) => prev.filter((e) => e.id !== id))
   }, [])
 
-  return useMemo(() => ({ entries, status, save, remove }), [entries, status, save, remove])
+  const restore = useCallback(async (restored: MediaEntry[]) => {
+    void requestPersistentStorage()
+    await replaceAllMedia(restored)
+    setEntries([...restored].sort(byNewest))
+  }, [])
+
+  return useMemo(
+    () => ({ entries, status, save, remove, restore }),
+    [entries, status, save, remove, restore],
+  )
 }
