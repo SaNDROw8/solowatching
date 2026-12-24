@@ -255,19 +255,32 @@ export function MediaFormDialog({ entry, defaultType, onSave, onDelete, onClose 
         </header>
 
         <div className="grid gap-5 px-5 py-5 sm:grid-cols-[150px_1fr] sm:px-6">
-          {/* Poster from a local file */}
+          {/* Poster from a local file or automatic lookup */}
           <div className="space-y-2">
-            <button
-              type="button"
-              onClick={() => fileRef.current?.click()}
-              className="group relative block w-full overflow-hidden rounded-lg border border-dashed border-line hover:border-primary/50 max-sm:mx-auto max-sm:max-w-[150px]"
-              aria-label={draft.poster ? 'Change poster' : 'Choose a poster image from your computer'}
-            >
-              <Poster poster={draft.poster} type={draft.type} title={draft.title || 'this title'} className="aspect-[2/3] w-full" />
-              <span className="absolute inset-x-0 bottom-0 flex items-center justify-center gap-1.5 bg-canvas/85 py-2 text-xs font-medium text-ink">
-                <ImagePlus className="size-3.5" aria-hidden /> {draft.poster ? 'Change poster' : 'Choose poster'}
-              </span>
-            </button>
+            <div className="group relative block w-full max-sm:mx-auto max-sm:max-w-[150px]">
+              <button
+                type="button"
+                onClick={() => fileRef.current?.click()}
+                className="relative block w-full overflow-hidden rounded-lg border border-dashed border-line hover:border-primary/50"
+                aria-label={draft.poster ? 'Change poster' : 'Choose a poster image from your computer'}
+              >
+                <Poster poster={draft.poster} type={draft.type} title={draft.title || 'this title'} className="aspect-[2/3] w-full" />
+                <span className="absolute inset-x-0 bottom-0 flex items-center justify-center gap-1.5 bg-canvas/85 py-2 text-xs font-medium text-ink">
+                  <ImagePlus className="size-3.5" aria-hidden /> {draft.poster ? 'Change poster' : 'Choose poster'}
+                </span>
+              </button>
+              {draft.poster && (
+                <button
+                  type="button"
+                  onClick={removePoster}
+                  className="absolute right-1.5 top-1.5 grid size-6 place-items-center rounded-md border border-line bg-canvas text-muted transition-opacity hover:border-primary/40 hover:text-ink sm:opacity-0 sm:group-hover:opacity-100 sm:focus-visible:opacity-100"
+                  aria-label="Remove poster"
+                  title="Remove poster"
+                >
+                  <X className="size-3.5" aria-hidden />
+                </button>
+              )}
+            </div>
             <input
               ref={fileRef}
               type="file"
@@ -275,15 +288,6 @@ export function MediaFormDialog({ entry, defaultType, onSave, onDelete, onClose 
               className="hidden"
               onChange={(e) => pickPoster(e.target.files?.[0])}
             />
-            {draft.poster ? (
-              <button
-                type="button"
-                onClick={removePoster}
-                className="w-full text-center text-xs text-muted hover:text-ink"
-              >
-                Remove poster
-              </button>
-            ) : null}
             <p className="text-center text-[11px] leading-snug text-muted/80" aria-live="polite">
               {posterHint}
             </p>
