@@ -22,32 +22,25 @@ Working memory for SoloWatching after a redesign. Read this together with `AGENT
   - Example: `$env:Path = "C:\Program Files\nodejs;$env:Path"; & "C:\Program Files\nodejs\npm.cmd" run dev -- --strictPort`
   - Type-check without npm: `& "C:\Program Files\nodejs\node.exe" ".\node_modules\typescript\bin\tsc" --noEmit`
 - Git installed at `C:\Program Files\Git\cmd\git.exe` (not on default PATH; prepend `C:\Program Files\Git\cmd`).
-- GitHub CLI at `C:\Program Files\GitHub CLI\gh.exe`; logged in as `SaNNNDRO` (keyring, repo scope). Repo-local git identity: `SaNNNDRO` / `SaNNNDRO@users.noreply.github.com` (no global `~/.gitconfig`).
+- GitHub CLI at `C:\Program Files\GitHub CLI\gh.exe`; logged in as `SaNDROwait` (keyring, repo scope; account renamed from `SaNNNDRO`). Repo-local git identity: `SaNDROwait` / `107652750+SaNDROwait@users.noreply.github.com` (no global `~/.gitconfig`).
 - Dev server is normally running in background at **http://localhost:5173/** (`npm run dev -- --strictPort`). If it is not, start it the same way.
 - Quirk: after several rapid file edits Vite sometimes served a stale transformed module until restarted; if browser output looks stale, kill the Vite process listening on 5173 and restart.
 - Temp dir for scratch files: `C:\Users\sandro\AppData\Local\Temp\opencode` (e.g. PR body files).
 - Browser verification available via the `browser` skill (`tools.browser.*` in code mode; in-app Chromium viewport ~1000px wide, `prefers-reduced-motion: reduce` is active there, so CSS animations report duration `0s`).
 
 ## 4. Git / GitHub workflow (IMPORTANT)
-- Remote: `origin` = `https://github.com/SaNNNDRO/solowatching-webapp.git`.
+- Remote: `origin` = `https://github.com/SaNDROwait/solowatching-webapp.git`.
 - **Never push to `main` without explicit user approval.** All work goes through a PR.
 - **Branch policy (user request):** do not create a new branch for every small change. Use one working branch (at most two if two significant tasks run in parallel). Routine fixes, docs and follow-ups go into the current branch/PR; open a new PR only for a significant separate change and consolidate PRs instead of stacking many of them.
 - PR **#2** (`feature/minimal-ui` → `main`) was merged as `72be5c9`.
-- Open PR **#5** (https://github.com/SaNNNDRO/solowatching-webapp/pull/5), branch `feat/poster-lookup` → base `main`, consolidates the former PRs #3 (post-merge cleanup/docs), #4 (persistent storage) and #5 (automatic poster lookup). Full history (oldest → newest on the consolidated branch includes):
-  - `eb4c6e9` Remove unused theme token and internal exports
-  - `f923596` Remove Claude local config and refresh agent docs
-  - `22cb0a0` Add detailed project context for agents
-  - `748d218` Refresh project context after PR #2 merge
-  - `2540033` Add automatic poster lookup when adding a title
-  - `a3d4a1f` Add Wikipedia fallback for anime poster lookup
-  - `8c2ec79` Show poster remove icon on hover instead of text button
-  - `4d061c8` Request persistent browser storage for the library
-- `main` and `origin/main` are at `72be5c9`.
+- PR **#5** (`feat/poster-lookup` → `main`) was merged as `065ecfb`; it consolidated the former PRs #3 (post-merge cleanup/docs), #4 (persistent storage) and #5 (automatic poster lookup, Wikipedia anime fallback, poster X-remove icon).
+- Follow-up commit `add859f` on the same `feat/poster-lookup` branch (PR #6) updates links/identity in `PROJECT_CONTEXT.md` after the GitHub username changed from `SaNNNDRO` to `SaNDROwait`; `main` and `origin/main` are at `065ecfb`.
+- Consolidated history of PR #5 (oldest → newest): `eb4c6e9`, `f923596`, `22cb0a0`, `748d218`, `2540033`, `a3d4a1f`, `8c2ec79`, `4d061c8`.
 - Already merged into `main` (kept on stale `feature/minimal-ui` at `22cb0a0`):
   - `ba47038` Minimalist UI, simplified navigation, single Library section
   - `b1265ff` Remove Netlify configuration
 - `.gitignore`: `node_modules/`, `dist/`, `.env`, `.env.*`, `*.log`, `.DS_Store`.
-- `netlify.toml` is deleted from the working tree; old commits in history still contain it and `3370ca3` "Initial commit via Netlify [skip ci]" (history not rewritten).
+- `netlify.toml` is deleted from the working tree; old commits in history still contain it and `3370ca3` "Initial commit via Netlify [skip ci]" (history not rewritten). The Netlify GitHub App integration was removed, so new commits/PRs no longer receive Netlify deploy checks.
 - Old merged remote branch `origin/agent-to-solowatching-9890` has been deleted (pruned locally); `origin/feature/minimal-ui` still exists. Deleting branches / rewriting history requires explicit user approval.
 - Pushing routine: `git add -A`, commit, `git push` (gh credential helper is configured via `gh auth setup-git`; prepend Git and gh dirs to PATH).
 
@@ -141,7 +134,7 @@ Working memory for SoloWatching after a redesign. Read this together with `AGENT
 
 ## 10. History / cleanup state and pending decisions
 - Redesign done on `feature/minimal-ui`, merged into `main` as `72be5c9` via PR #2.
-- Former PRs #3 (cleanup/docs), #4 (persistent storage) and #5 (poster lookup, Wikipedia anime fallback, poster X-remove icon) were consolidated into the single open PR #5 on `feat/poster-lookup`; their separate branches were removed.
+- Former PRs #3 (cleanup/docs), #4 (persistent storage) and #5 (poster lookup, Wikipedia anime fallback, poster X-remove icon) were consolidated into PR #5 on `feat/poster-lookup`, which was merged into `main` as `065ecfb`; separate branches for #3/#4 were removed. The GitHub owner was renamed `SaNNNDRO` → `SaNDROwait`; docs/links were updated in follow-up commit `add859f`.
 - Removed: `netlify.toml` (and AGENTS mention), `CLAUDE.local.md`, unused `--color-secondary` token, unused exports.
 - Docs updated: `README.md`, `AGENTS.md`, `PROJECT_CONTEXT.md` (poster lookup, persistent storage, tokens, flat minimal rules, layout, single Library section, AppLink).
 - Optional items awaiting explicit user approval: rewrite git history to purge Netlify commits (requires force-push to `main`), delete stale remote branch `origin/feature/minimal-ui`, remove/refine placeholder Statistics/Settings stubs, add real Statistics functionality.
