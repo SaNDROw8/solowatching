@@ -158,73 +158,114 @@ interface WikiParseResponse {
   parse?: { text?: { '*': string } }
 }
 
-const WIKI_MARKERS: Record<'movie' | 'series', RegExp> = {
+type WikiMediaType = 'movie' | 'series' | 'anime'
+
+const WIKI_MARKERS: Record<WikiMediaType, RegExp> = {
   movie: /(directed by|written by|screenplay|running time|режисс[её]р|сценарист|длительность|в главных ролях)/i,
   series: /(no\. of (episodes|seasons)|original release|original network|created by|количество (сезонов|серий)|телеканал|создател|премьера)/i,
+  anime:
+    /(аниме|манга|студи[яи]|телесет|режисс[её]р|количество (серий|томов|глав)|серии|тома|главы|original (run|network)|studio|episodes|volumes|manga|anime)/i,
+}
+
+function wikiQueries(type: WikiMediaType, lang: 'ru' | 'en', query: string): string[] {
+  const keyword =
+    type === 'movie'
+      ? lang === 'ru'
+        ? 'фильм'
+        : 'film'
+      : type === 'series'
+        ? lang === 'ru'
+          ? 'сериал'
+          : 'TV series'
+        : lang === 'ru'
+          ? 'аниме'
+          : 'anime'
+  // For anime, the plain title is usually the best match; for films/series the keyword
+  // helps avoid ambiguous pages such as disambiguation or soundtrack articles.
+  return type === 'anime' ? [query, `${query} ${keyword}`] : [`${query} ${keyword}`, query]
 }
 
 async function searchWikipediaLang(
   lang: 'ru' | 'en',
-  type: 'movie' | 'series',
+  type: WikiMediaType,
   query: string,
   signal: AbortSignal,
 ): Promise<Candidate[]> {
-  const keyword = lang === 'ru' ? (type === 'movie' ? 'фильм' : 'сериал') : type === 'movie' ? 'film' : 'TV series'
-  const searchParams = new URLSearchParams({
-    action: 'query',
-    format: 'json',
-    origin: '*',
-    generator: 'search',
-    gsrsearch: `${query} ${keyword}`,
-    gsrlimit: '4',
-    gsrnamespace: '0',
-  })
-  const searchData = await fetchJson<WikiSearchResponse>(
-    `https://${lang}.wikipedia.org/w/api.php?${searchParams.toString()}`,
-    signal,
-  )
-  const pages = Object.values(searchData.query?.pages ?? {})
-  pages.sort((a, b) => (a.index ?? Number.MAX_SAFE_INTEGER) - (b.index ?? Number.MAX_SAFE_INTEGER))
+  const triedPages = new Set<string>()
+  let lastError: unknown
+  let gotResponse = false
 
-  for (const page of pages) {
-    if (!page.title) continue
+  for (const searchQuery of wikiQueries(type, lang, query)) {
     if (signal.aborted) throw abortError()
-    const parseParams = new URLSearchParams({
-      action: 'parse',
-      format: 'json',
-      origin: '*',
-      page: page.title,
-      prop: 'text',
-      section: '0',
-      disableeditsection: '1',
-      disabletoc: '1',
-    })
-    let parsed: WikiParseResponse
+    let searchData: WikiSearchResponse
     try {
-      parsed = await fetchJson<WikiParseResponse>(
-        `https://${lang}.wikipedia.org/w/api.php?${parseParams.toString()}`,
+      const searchParams = new URLSearchParams({
+        action: 'query',
+        format: 'json',
+        origin: '*',
+        generator: 'search',
+        gsrsearch: searchQuery,
+        gsrlimit: '4',
+        gsrnamespace: '0',
+      })
+      searchData = await fetchJson<WikiSearchResponse>(
+        `https://${lang}.wikipedia.org/w/api.php?${searchParams.toString()}`,
         signal,
       )
+      gotResponse = true
     } catch (error) {
       if (signal.aborted) throw error
+      lastError = error
       continue
     }
-    const html = parsed.parse?.text?.['*']
-    if (!html) continue
 
-    const doc = new DOMParser().parseFromString(html, 'text/html')
-    const infobox = doc.querySelector('table.infobox') ?? doc.querySelector('.infobox')
-    if (!infobox) continue
-    // Avoid picking a random page (e.g. a song or a person) that happens to have an infobox image.
-    if (!WIKI_MARKERS[type].test(infobox.textContent ?? '')) continue
-    const image = infobox.querySelector('img')
-    const imageUrl = absoluteUrl(image?.getAttribute('src') ?? undefined, `https://${lang}.wikipedia.org`)
-    if (imageUrl) return [{ source: 'wikipedia', imageUrl }]
+    const pages = Object.values(searchData.query?.pages ?? {})
+    pages.sort((a, b) => (a.index ?? Number.MAX_SAFE_INTEGER) - (b.index ?? Number.MAX_SAFE_INTEGER))
+
+    for (const page of pages) {
+      if (!page.title || triedPages.has(page.title)) continue
+      triedPages.add(page.title)
+      if (signal.aborted) throw abortError()
+      const parseParams = new URLSearchParams({
+        action: 'parse',
+        format: 'json',
+        origin: '*',
+        page: page.title,
+        prop: 'text',
+        section: '0',
+        disableeditsection: '1',
+        disabletoc: '1',
+      })
+      let parsed: WikiParseResponse
+      try {
+        parsed = await fetchJson<WikiParseResponse>(
+          `https://${lang}.wikipedia.org/w/api.php?${parseParams.toString()}`,
+          signal,
+        )
+      } catch (error) {
+        if (signal.aborted) throw error
+        lastError = error
+        continue
+      }
+      const html = parsed.parse?.text?.['*']
+      if (!html) continue
+
+      const doc = new DOMParser().parseFromString(html, 'text/html')
+      const infobox = doc.querySelector('table.infobox') ?? doc.querySelector('.infobox')
+      if (!infobox || infobox.classList.contains('sisterproject')) continue
+      // Avoid picking a random page (e.g. a song or a person) that happens to have an infobox image.
+      if (!WIKI_MARKERS[type].test(infobox.textContent ?? '')) continue
+      const image = infobox.querySelector('img')
+      const imageUrl = absoluteUrl(image?.getAttribute('src') ?? undefined, `https://${lang}.wikipedia.org`)
+      if (imageUrl) return [{ source: 'wikipedia', imageUrl }]
+    }
   }
+
+  if (!gotResponse && lastError) throw lastError
   return []
 }
 
-function searchWikipedia(type: 'movie' | 'series'): SearchFn {
+function searchWikipedia(type: WikiMediaType): SearchFn {
   return async (query, signal) => {
     const languages: Array<'ru' | 'en'> = CYRILLIC.test(query) ? ['ru', 'en'] : ['en', 'ru']
     let lastError: unknown
@@ -246,7 +287,8 @@ function searchWikipedia(type: 'movie' | 'series'): SearchFn {
 }
 
 const PROVIDERS: Record<MediaType, SearchFn[]> = {
-  anime: [searchShikimori, searchJikan],
+  // Wikipedia is a fast, reliable fallback when Shikimori blocks browser requests or Jikan is unreachable.
+  anime: [searchShikimori, searchWikipedia('anime'), searchJikan],
   series: [searchTvmaze, searchWikipedia('series')],
   movie: [searchWikipedia('movie')],
 }
