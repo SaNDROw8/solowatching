@@ -40,7 +40,7 @@ Working memory for SoloWatching after a redesign. Read this together with `AGENT
   - `ba47038` Minimalist UI, simplified navigation, single Library section
   - `b1265ff` Remove Netlify configuration
 - `.gitignore`: `node_modules/`, `dist/`, `.env`, `.env.*`, `*.log`, `.DS_Store`.
-- `netlify.toml` is deleted from the working tree; old commits in history still contain it and `3370ca3` "Initial commit via Netlify [skip ci]" (history not rewritten).
+- `netlify.toml` is deleted from the working tree; old commits in history still contain it and `3370ca3` "Initial commit via Netlify [skip ci]" (history not rewritten). The Netlify GitHub App integration was removed, so new commits/PRs no longer receive Netlify deploy checks.
 - Old merged remote branch `origin/agent-to-solowatching-9890` has been deleted (pruned locally); `origin/feature/minimal-ui` still exists. Deleting branches / rewriting history requires explicit user approval.
 - Pushing routine: `git add -A`, commit, `git push` (gh credential helper is configured via `gh auth setup-git`; prepend Git and gh dirs to PATH).
 
