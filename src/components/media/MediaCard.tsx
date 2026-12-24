@@ -1,6 +1,7 @@
 import { Heart, Star } from 'lucide-react'
 import { memo } from 'react'
-import { formatProgress, MEDIA_TYPES, type MediaEntry } from '../../media'
+import { useI18n } from '../../i18n'
+import { formatProgress, type MediaEntry } from '../../media'
 import { Poster } from './Poster'
 import { StatusBadge } from './StatusBadge'
 
@@ -10,7 +11,8 @@ interface MediaCardProps {
 }
 
 export const MediaCard = memo(function MediaCard({ entry, onOpen }: MediaCardProps) {
-  const progress = formatProgress(entry)
+  const { m } = useI18n()
+  const progress = formatProgress(entry, m.common.episodeShort)
   const percent =
     entry.totalEpisodes && entry.totalEpisodes > 0
       ? Math.min(100, Math.round(((entry.episodesWatched ?? 0) / entry.totalEpisodes) * 100))
@@ -20,7 +22,7 @@ export const MediaCard = memo(function MediaCard({ entry, onOpen }: MediaCardPro
     <button
       type="button"
       onClick={() => onOpen(entry)}
-      aria-label={`Edit ${entry.title}`}
+      aria-label={m.common.editAria(entry.title)}
       className="group flex flex-col overflow-hidden rounded-xl border border-line bg-card text-left transition-colors hover:border-primary/40"
     >
       <div className="relative">
@@ -34,9 +36,9 @@ export const MediaCard = memo(function MediaCard({ entry, onOpen }: MediaCardPro
         {entry.favorite && (
           <span
             className="absolute right-2 top-2 grid size-6 place-items-center rounded-full bg-canvas/80 text-primary"
-            title="Favorite"
+            title={m.common.favorite}
           >
-            <Heart className="size-3.5 fill-current" aria-label="Favorite" />
+            <Heart className="size-3.5 fill-current" aria-label={m.common.favorite} />
           </span>
         )}
         {percent !== undefined && (
@@ -48,7 +50,7 @@ export const MediaCard = memo(function MediaCard({ entry, onOpen }: MediaCardPro
       <div className="flex flex-1 flex-col gap-1 p-3">
         <h3 className="line-clamp-2 text-sm font-medium leading-snug text-ink">{entry.title}</h3>
         <p className="flex flex-wrap items-center gap-x-1.5 text-xs text-muted">
-          <span>{MEDIA_TYPES[entry.type].label}</span>
+          <span>{m.types[entry.type]}</span>
           {entry.year !== undefined && <span>· {entry.year}</span>}
           {progress && <span>· {progress}</span>}
         </p>

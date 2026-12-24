@@ -1,11 +1,10 @@
 import { ImagePlus, Trash2, X } from 'lucide-react'
 import { useEffect, useId, useRef, useState, type FormEvent, type ReactNode } from 'react'
+import { useI18n } from '../../i18n'
 import {
   hasEpisodes,
   MEDIA_STATUS_IDS,
-  MEDIA_STATUSES,
   MEDIA_TYPE_IDS,
-  MEDIA_TYPES,
   type MediaEntry,
   type MediaStatus,
   type MediaType,
@@ -73,6 +72,7 @@ const inputClass =
   'h-9 w-full rounded-lg border border-line bg-sidebar px-3 text-sm text-ink placeholder:text-muted/60 focus:border-primary/60 focus:outline-none focus:ring-2 focus:ring-primary/20'
 
 export function MediaFormDialog({ entry, defaultType, onSave, onDelete, onClose }: MediaFormDialogProps) {
+  const { m } = useI18n()
   const dialogRef = useRef<HTMLDialogElement>(null)
   const fileRef = useRef<HTMLInputElement>(null)
   const posterOriginRef = useRef<'none' | 'manual' | 'auto'>('none')
@@ -142,9 +142,9 @@ export function MediaFormDialog({ entry, defaultType, onSave, onDelete, onClose 
   const pickPoster = (file: File | undefined) => {
     if (!file) return
     if (!file.type.startsWith('image/')) {
-      setError('Please choose an image file for the poster.')
+      setError(m.form.poster.notImage)
     } else if (file.size > MAX_POSTER_BYTES) {
-      setError('That image is larger than 10 MB. Please choose a smaller file.')
+      setError(m.form.poster.tooLarge)
     } else {
       setError(undefined)
       setManualPoster(true)
@@ -164,16 +164,16 @@ export function MediaFormDialog({ entry, defaultType, onSave, onDelete, onClose 
 
   const posterHint =
     lookup.status === 'searching'
-      ? 'Searching for a poster…'
+      ? m.form.poster.searching
       : lookup.status === 'found'
-        ? `Poster from ${POSTER_SOURCE_LABELS[lookup.source]}`
+        ? m.form.poster.fromSource(POSTER_SOURCE_LABELS[lookup.source])
         : lookup.status === 'empty'
-          ? 'No poster found.'
+          ? m.form.poster.notFound
           : lookup.status === 'error'
-            ? 'Couldn’t load a poster. Check your connection.'
+            ? m.form.poster.lookupError
             : draft.poster
-              ? 'Poster from your computer.'
-              : 'Optional. An image from your computer.'
+              ? m.form.poster.fromComputer
+              : m.form.poster.optional
 
   const handleSubmit = async (e: FormEvent) => {
     e.preventDefault()
@@ -183,12 +183,12 @@ export function MediaFormDialog({ entry, defaultType, onSave, onDelete, onClose 
     const totalEpisodes = episodes ? parseWhole(draft.totalEpisodes, 1, 100000) : undefined
     const rating = parseWhole(draft.rating, 1, 10)
 
-    if (!title) return setError('Please enter a title.')
-    if (year === null) return setError(`Year must be a whole number between 1870 and ${MAX_YEAR}.`)
-    if (episodesWatched === null) return setError('Episodes watched must be a whole number of 0 or more.')
-    if (totalEpisodes === null) return setError('Total episodes must be a whole number of 1 or more.')
+    if (!title) return setError(m.form.errors.titleRequired)
+    if (year === null) return setError(m.form.errors.yearRange(MAX_YEAR))
+    if (episodesWatched === null) return setError(m.form.errors.episodesWatched)
+    if (totalEpisodes === null) return setError(m.form.errors.totalEpisodes)
     if (episodesWatched !== undefined && totalEpisodes !== undefined && episodesWatched > totalEpisodes) {
-      return setError('Episodes watched cannot be more than the total number of episodes.')
+      return setError(m.form.errors.watchedMoreThanTotal)
     }
 
     const now = Date.now()
@@ -215,19 +215,19 @@ export function MediaFormDialog({ entry, defaultType, onSave, onDelete, onClose 
       await onSave(saved)
       onClose()
     } catch {
-      setError('Your changes could not be saved in this browser. Please try again.')
+      setError(m.form.errors.saveFailed)
       setBusy(false)
     }
   }
 
   const handleDelete = async () => {
-    if (!entry || !window.confirm(`Remove “${entry.title}” from your library? This can't be undone.`)) return
+    if (!entry || !window.confirm(m.form.deleteConfirm(entry.title))) return
     setBusy(true)
     try {
       await onDelete(entry.id)
       onClose()
     } catch {
-      setError('This title could not be removed. Please try again.')
+      setError(m.form.errors.deleteFailed)
       setBusy(false)
     }
   }
@@ -242,13 +242,13 @@ export function MediaFormDialog({ entry, defaultType, onSave, onDelete, onClose 
       <form onSubmit={handleSubmit} noValidate>
         <header className="flex items-center justify-between gap-3 border-b border-line px-5 py-3.5 sm:px-6">
           <h2 id={titleId} className="font-display text-lg font-semibold">
-            {entry ? 'Edit title' : 'Add a title'}
+            {entry ? m.form.editTitle : m.form.addTitle}
           </h2>
           <button
             type="button"
             onClick={onClose}
             className="grid size-8 place-items-center rounded-lg text-muted hover:bg-white/[0.06] hover:text-ink"
-            aria-label="Close"
+            aria-label={m.common.close}
           >
             <X className="size-4" />
           </button>
@@ -262,11 +262,17 @@ export function MediaFormDialog({ entry, defaultType, onSave, onDelete, onClose 
                 type="button"
                 onClick={() => fileRef.current?.click()}
                 className="relative block w-full overflow-hidden rounded-lg border border-dashed border-line hover:border-primary/50"
-                aria-label={draft.poster ? 'Change poster' : 'Choose a poster image from your computer'}
+                aria-label={draft.poster ? m.form.poster.changeAria : m.form.poster.chooseAria}
               >
-                <Poster poster={draft.poster} type={draft.type} title={draft.title || 'this title'} className="aspect-[2/3] w-full" />
+                <Poster
+                  poster={draft.poster}
+                  type={draft.type}
+                  title={draft.title || m.form.poster.untitled}
+                  className="aspect-[2/3] w-full"
+                />
                 <span className="absolute inset-x-0 bottom-0 flex items-center justify-center gap-1.5 bg-canvas/85 py-2 text-xs font-medium text-ink">
-                  <ImagePlus className="size-3.5" aria-hidden /> {draft.poster ? 'Change poster' : 'Choose poster'}
+                  <ImagePlus className="size-3.5" aria-hidden />{' '}
+                  {draft.poster ? m.form.poster.change : m.form.poster.choose}
                 </span>
               </button>
               {draft.poster && (
@@ -274,8 +280,8 @@ export function MediaFormDialog({ entry, defaultType, onSave, onDelete, onClose 
                   type="button"
                   onClick={removePoster}
                   className="absolute right-1.5 top-1.5 grid size-6 place-items-center rounded-md border border-line bg-canvas text-muted transition-opacity hover:border-primary/40 hover:text-ink sm:opacity-0 sm:group-hover:opacity-100 sm:focus-visible:opacity-100"
-                  aria-label="Remove poster"
-                  title="Remove poster"
+                  aria-label={m.form.poster.remove}
+                  title={m.form.poster.remove}
                 >
                   <X className="size-3.5" aria-hidden />
                 </button>
@@ -294,7 +300,7 @@ export function MediaFormDialog({ entry, defaultType, onSave, onDelete, onClose 
           </div>
 
           <div className="space-y-3.5">
-            <Field label="Title">
+            <Field label={m.form.fields.title}>
               <input
                 autoFocus
                 required
@@ -302,25 +308,25 @@ export function MediaFormDialog({ entry, defaultType, onSave, onDelete, onClose 
                 value={draft.title}
                 onChange={(e) => update('title', e.target.value)}
                 className={inputClass}
-                placeholder="e.g. The title you watched"
+                placeholder={m.form.fields.titlePlaceholder}
               />
             </Field>
 
             <div className="grid grid-cols-2 gap-3">
-              <Field label="Category">
+              <Field label={m.form.fields.category}>
                 <select value={draft.type} onChange={(e) => update('type', e.target.value as MediaType)} className={inputClass}>
                   {MEDIA_TYPE_IDS.map((id) => (
                     <option key={id} value={id}>
-                      {MEDIA_TYPES[id].label}
+                      {m.types[id]}
                     </option>
                   ))}
                 </select>
               </Field>
-              <Field label="Status">
+              <Field label={m.form.fields.status}>
                 <select value={draft.status} onChange={(e) => update('status', e.target.value as MediaStatus)} className={inputClass}>
                   {MEDIA_STATUS_IDS.map((id) => (
                     <option key={id} value={id}>
-                      {MEDIA_STATUSES[id].label}
+                      {m.statuses[id]}
                     </option>
                   ))}
                 </select>
@@ -328,18 +334,18 @@ export function MediaFormDialog({ entry, defaultType, onSave, onDelete, onClose 
             </div>
 
             <div className="grid grid-cols-2 gap-3">
-              <Field label="Year" optional>
+              <Field label={m.form.fields.year} optional>
                 <input
                   inputMode="numeric"
                   value={draft.year}
                   onChange={(e) => update('year', e.target.value)}
                   className={inputClass}
-                  placeholder="YYYY"
+                  placeholder={m.form.fields.yearPlaceholder}
                 />
               </Field>
-              <Field label="Your rating" optional>
+              <Field label={m.form.fields.rating} optional>
                 <select value={draft.rating} onChange={(e) => update('rating', e.target.value)} className={inputClass}>
-                  <option value="">Not rated</option>
+                  <option value="">{m.form.fields.notRated}</option>
                   {Array.from({ length: 10 }, (_, i) => 10 - i).map((n) => (
                     <option key={n} value={n}>
                       {n} / 10
@@ -351,7 +357,7 @@ export function MediaFormDialog({ entry, defaultType, onSave, onDelete, onClose 
 
             {episodes && (
               <div className="grid grid-cols-2 gap-3">
-                <Field label="Episodes watched" optional>
+                <Field label={m.form.fields.episodesWatched} optional>
                   <input
                     inputMode="numeric"
                     value={draft.episodesWatched}
@@ -360,26 +366,26 @@ export function MediaFormDialog({ entry, defaultType, onSave, onDelete, onClose 
                     placeholder="0"
                   />
                 </Field>
-                <Field label="Total episodes" optional>
+                <Field label={m.form.fields.totalEpisodes} optional>
                   <input
                     inputMode="numeric"
                     value={draft.totalEpisodes}
                     onChange={(e) => update('totalEpisodes', e.target.value)}
                     className={inputClass}
-                    placeholder="Unknown"
+                    placeholder={m.form.fields.totalEpisodesPlaceholder}
                   />
                 </Field>
               </div>
             )}
 
-            <Field label="Notes" optional>
+            <Field label={m.form.fields.notes} optional>
               <textarea
                 rows={3}
                 maxLength={2000}
                 value={draft.notes}
                 onChange={(e) => update('notes', e.target.value)}
                 className={`${inputClass} h-auto resize-y py-2`}
-                placeholder="Anything you want to remember"
+                placeholder={m.form.fields.notesPlaceholder}
               />
             </Field>
 
@@ -390,7 +396,7 @@ export function MediaFormDialog({ entry, defaultType, onSave, onDelete, onClose 
                 onChange={(e) => update('favorite', e.target.checked)}
                 className="size-4 rounded accent-[var(--color-primary)]"
               />
-              Mark as favorite
+              {m.form.fields.favorite}
             </label>
           </div>
         </div>
@@ -404,17 +410,17 @@ export function MediaFormDialog({ entry, defaultType, onSave, onDelete, onClose 
         <footer className="flex flex-wrap items-center justify-between gap-3 border-t border-line px-5 py-3.5 sm:px-6">
           {entry ? (
             <Button variant="danger" onClick={handleDelete} disabled={busy}>
-              <Trash2 className="size-4" aria-hidden /> Remove title
+              <Trash2 className="size-4" aria-hidden /> {m.form.remove}
             </Button>
           ) : (
             <span />
           )}
           <div className="flex gap-2">
             <Button variant="ghost" onClick={onClose} disabled={busy}>
-              Cancel
+              {m.common.cancel}
             </Button>
             <Button type="submit" disabled={busy}>
-              {entry ? 'Save changes' : 'Add to library'}
+              {entry ? m.form.saveChanges : m.form.addToLibrary}
             </Button>
           </div>
         </footer>
@@ -430,11 +436,12 @@ interface FieldProps {
 }
 
 function Field({ label, optional = false, children }: FieldProps) {
+  const { m } = useI18n()
   return (
     <label className="block space-y-1.5">
       <span className="flex items-baseline gap-1.5 text-xs font-medium text-muted">
         {label}
-        {optional && <span className="text-[11px] text-muted/60">optional</span>}
+        {optional && <span className="text-[11px] text-muted/60">{m.common.optional}</span>}
       </span>
       {children}
     </label>

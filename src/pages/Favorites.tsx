@@ -3,6 +3,7 @@ import { useMemo } from 'react'
 import { MediaCard } from '../components/media/MediaCard'
 import { Card } from '../components/ui/Card'
 import { EmptyState } from '../components/ui/EmptyState'
+import { useI18n } from '../i18n'
 import type { MediaEntry } from '../media'
 
 interface FavoritesProps {
@@ -11,6 +12,7 @@ interface FavoritesProps {
 }
 
 export function Favorites({ entries, onOpen }: FavoritesProps) {
+  const { m } = useI18n()
   const favorites = useMemo(() => entries.filter((e) => e.favorite), [entries])
 
   if (favorites.length === 0) {
@@ -18,8 +20,8 @@ export function Favorites({ entries, onOpen }: FavoritesProps) {
       <Card>
         <EmptyState
           icon={Heart}
-          title="No favorites yet"
-          description="Titles you mark as favorites — movies, series, or anime — will be collected here. Open a title and tick “Mark as favorite”."
+          title={m.favorites.emptyTitle}
+          description={m.favorites.emptyDescription}
         />
       </Card>
     )

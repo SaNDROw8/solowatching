@@ -1,7 +1,9 @@
-import { HardDrive, X } from 'lucide-react'
+import { HardDrive, Languages, X } from 'lucide-react'
 import { memo, useEffect } from 'react'
+import { useI18n } from '../../i18n'
 import { NAV_ITEMS, type NavItem, type PageId } from '../../navigation'
 import { AppLink } from '../ui/AppLink'
+import { LanguageSwitch } from '../ui/LanguageSwitch'
 import { Logo } from './Logo'
 
 interface SidebarProps {
@@ -16,6 +18,8 @@ const PRIMARY: NavItem[] = NAV_ITEMS.filter((i) => i.id !== 'statistics' && i.id
 const SECONDARY: NavItem[] = NAV_ITEMS.filter((i) => i.id === 'statistics' || i.id === 'settings')
 
 export const Sidebar = memo(function Sidebar({ activeId, open, onClose, onNavigate }: SidebarProps) {
+  const { m } = useI18n()
+
   // Escape closes the mobile drawer
   useEffect(() => {
     if (!open) return
@@ -26,7 +30,7 @@ export const Sidebar = memo(function Sidebar({ activeId, open, onClose, onNaviga
     return () => window.removeEventListener('keydown', onKey)
   }, [open, onClose])
 
-  const renderItem = ({ id, label, path, icon: Icon }: NavItem) => {
+  const renderItem = ({ id, path, icon: Icon }: NavItem) => {
     const active = id === activeId
     return (
       <li key={id}>
@@ -42,7 +46,7 @@ export const Sidebar = memo(function Sidebar({ activeId, open, onClose, onNaviga
           }`}
         >
           <Icon className={`size-[18px] shrink-0 ${active ? 'text-primary' : 'text-muted'}`} strokeWidth={1.8} aria-hidden />
-          {label}
+          {m.nav[id].label}
         </AppLink>
       </li>
     )
@@ -70,22 +74,29 @@ export const Sidebar = memo(function Sidebar({ activeId, open, onClose, onNaviga
             type="button"
             onClick={onClose}
             className="grid size-8 place-items-center rounded-lg text-muted hover:bg-white/[0.06] hover:text-ink lg:hidden"
-            aria-label="Close navigation"
+            aria-label={m.sidebar.closeNavigation}
           >
             <X className="size-4" />
           </button>
         </div>
 
-        <nav className="flex-1 overflow-y-auto px-3 py-4" aria-label="Main navigation">
+        <nav className="flex-1 overflow-y-auto px-3 py-4" aria-label={m.sidebar.mainNavigation}>
           <ul className="space-y-0.5">{PRIMARY.map(renderItem)}</ul>
           <hr className="my-3 border-line" />
           <ul className="space-y-0.5">{SECONDARY.map(renderItem)}</ul>
         </nav>
 
-        <p className="flex items-center gap-2 border-t border-line px-4 py-3 text-xs text-muted">
-          <HardDrive className="size-3.5 shrink-0" aria-hidden />
-          Stored locally in this browser.
-        </p>
+        <div className="space-y-2.5 border-t border-line px-4 py-3">
+          <div className="flex items-center gap-1.5 text-[11px] font-medium uppercase tracking-wide text-muted">
+            <Languages className="size-3.5 shrink-0" aria-hidden />
+            {m.language.label}
+          </div>
+          <LanguageSwitch className="w-full" />
+          <p className="flex items-start gap-2 text-xs text-muted">
+            <HardDrive className="mt-px size-3.5 shrink-0" aria-hidden />
+            {m.sidebar.storedLocally}
+          </p>
+        </div>
       </aside>
     </>
   )

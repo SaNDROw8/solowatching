@@ -25,30 +25,28 @@ export interface MediaEntry {
 }
 
 interface MediaTypeInfo {
-  label: string
   icon: LucideIcon
 }
 
 export const MEDIA_TYPES: Record<MediaType, MediaTypeInfo> = {
-  movie: { label: 'Movie', icon: Film },
-  series: { label: 'TV Series', icon: Tv },
-  anime: { label: 'Anime', icon: Sparkles },
+  movie: { icon: Film },
+  series: { icon: Tv },
+  anime: { icon: Sparkles },
 }
 
 export const MEDIA_TYPE_IDS = Object.keys(MEDIA_TYPES) as MediaType[]
 
 interface MediaStatusInfo {
-  label: string
   /** Tailwind classes for the status badge */
   badge: string
 }
 
 export const MEDIA_STATUSES: Record<MediaStatus, MediaStatusInfo> = {
-  planned: { label: 'Planned', badge: 'bg-sky-400/10 text-sky-300' },
-  watching: { label: 'Watching', badge: 'bg-primary/15 text-primary' },
-  completed: { label: 'Completed', badge: 'bg-emerald-400/10 text-emerald-300' },
-  'on-hold': { label: 'On Hold', badge: 'bg-amber-400/10 text-amber-300' },
-  dropped: { label: 'Dropped', badge: 'bg-rose-400/10 text-rose-300' },
+  planned: { badge: 'bg-sky-400/10 text-sky-300' },
+  watching: { badge: 'bg-primary/15 text-primary' },
+  completed: { badge: 'bg-emerald-400/10 text-emerald-300' },
+  'on-hold': { badge: 'bg-amber-400/10 text-amber-300' },
+  dropped: { badge: 'bg-rose-400/10 text-rose-300' },
 }
 
 export const MEDIA_STATUS_IDS = Object.keys(MEDIA_STATUSES) as MediaStatus[]
@@ -59,12 +57,12 @@ export function hasEpisodes(type: MediaType): boolean {
 }
 
 /** "Ep 4 / 12", "Ep 4", or undefined when nothing is recorded */
-export function formatProgress(entry: MediaEntry): string | undefined {
+export function formatProgress(entry: MediaEntry, episodePrefix = 'Ep'): string | undefined {
   if (!hasEpisodes(entry.type)) return undefined
   const { episodesWatched, totalEpisodes } = entry
   if (episodesWatched === undefined && totalEpisodes === undefined) return undefined
-  if (totalEpisodes === undefined) return `Ep ${episodesWatched}`
-  return `Ep ${episodesWatched ?? 0} / ${totalEpisodes}`
+  if (totalEpisodes === undefined) return `${episodePrefix} ${episodesWatched}`
+  return `${episodePrefix} ${episodesWatched ?? 0} / ${totalEpisodes}`
 }
 
 /** Newest first */
