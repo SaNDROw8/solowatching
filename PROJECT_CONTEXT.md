@@ -30,17 +30,20 @@ Working memory for SoloWatching after a redesign. Read this together with `AGENT
 ## 4. Git / GitHub workflow (IMPORTANT)
 - Remote: `origin` = `https://github.com/SaNNNDRO/solowatching-webapp.git`.
 - **Never push to `main` without explicit user approval.** All work goes through a PR:
-  - Current branch: `feature/minimal-ui` (tracks `origin/feature/minimal-ui`).
-  - Open PR: **#2** https://github.com/SaNNNDRO/solowatching-webapp/pull/2 → base `main`.
-  - `main` and `origin/main` are at `50cdc10` (untouched by us).
-- Branch commits (oldest → newest):
-  - `ba47038` Minimalist UI, simplified navigation, single Library section
-  - `b1265ff` Remove Netlify configuration
+  - PR **#2** (`feature/minimal-ui` → `main`) was **merged** as `72be5c9` (includes `ba47038`, `b1265ff`).
+  - Current branch: `chore/post-merge-cleanup` (tracks `origin/chore/post-merge-cleanup`).
+  - Open PR: **#3** https://github.com/SaNNNDRO/solowatching-webapp/pull/3 → base `main`.
+  - `main` and `origin/main` are at `72be5c9`.
+- Commits on `chore/post-merge-cleanup` (oldest → newest):
   - `eb4c6e9` Remove unused theme token and internal exports
   - `f923596` Remove Claude local config and refresh agent docs
+  - `22cb0a0` Add detailed project context for agents
+- Already merged into `main` (kept on stale `feature/minimal-ui` at `22cb0a0`):
+  - `ba47038` Minimalist UI, simplified navigation, single Library section
+  - `b1265ff` Remove Netlify configuration
 - `.gitignore`: `node_modules/`, `dist/`, `.env`, `.env.*`, `*.log`, `.DS_Store`.
-- `netlify.toml` is deleted from the working tree; old commits in history still contain it and an "Initial commit via Netlify" commit (history not rewritten).
-- Old merged remote branch `origin/agent-to-solowatching-9890` still exists; deleting/rewriting history requires explicit user approval.
+- `netlify.toml` is deleted from the working tree; old commits in history still contain it and `3370ca3` "Initial commit via Netlify [skip ci]" (history not rewritten).
+- Old merged remote branch `origin/agent-to-solowatching-9890` has been deleted (pruned locally); `origin/feature/minimal-ui` still exists. Deleting branches / rewriting history requires explicit user approval.
 - Pushing routine: `git add -A`, commit, `git push` (gh credential helper is configured via `gh auth setup-git`; prepend Git and gh dirs to PATH).
 
 ## 5. Commands
@@ -130,7 +133,8 @@ Working memory for SoloWatching after a redesign. Read this together with `AGENT
 - The test browser's IndexedDB has no user media entries (empty library state).
 
 ## 10. History / cleanup state and pending decisions
-- Redesign done on `feature/minimal-ui` (see commits in section 4), PR #2 open, not merged.
+- Redesign done on `feature/minimal-ui` (see commits in section 4), merged into `main` as `72be5c9` via PR #2.
+- Follow-up cleanup/docs commits are on `chore/post-merge-cleanup` in open PR #3.
 - Removed: `netlify.toml` (and AGENTS mention), `CLAUDE.local.md`, unused `--color-secondary` token, unused exports.
-- Docs updated: `README.md` (pages list, single Library filters), `AGENTS.md` (tokens, flat minimal rules, layout, Library single section, AppLink).
-- Optional items awaiting explicit user approval: rewrite git history to purge Netlify commits (requires force-push to `main`), delete old merged remote branch `agent-to-solowatching-9890`, remove/refine placeholder Statistics & Settings stubs.
+- Docs updated: `README.md` (pages list, single Library filters), `AGENTS.md` (tokens, flat minimal rules, layout, Library single section, AppLink), `PROJECT_CONTEXT.md`.
+- Optional items awaiting explicit user approval: rewrite git history to purge Netlify commits (requires force-push to `main`), delete stale remote branch `origin/feature/minimal-ui` after PR #3, remove/refine placeholder Statistics & Settings stubs, add real Statistics/Settings functionality.
