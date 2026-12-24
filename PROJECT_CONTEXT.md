@@ -33,16 +33,9 @@ Working memory for SoloWatching after a redesign. Read this together with `AGENT
 - **Never push to `main` without explicit user approval.** All work goes through a PR.
 - **Branch policy (user request):** do not create a new branch for every small change. Use one working branch (at most two if two significant tasks run in parallel). Routine fixes, docs and follow-ups go into the current branch/PR; open a new PR only for a significant separate change and consolidate PRs instead of stacking many of them.
 - PR **#2** (`feature/minimal-ui` → `main`) was merged as `72be5c9`.
-- Open PR **#5** (https://github.com/SaNDROwait/solowatching-webapp/pull/5), branch `feat/poster-lookup` → base `main`, consolidates the former PRs #3 (post-merge cleanup/docs), #4 (persistent storage) and #5 (automatic poster lookup). Full history (oldest → newest on the consolidated branch includes):
-  - `eb4c6e9` Remove unused theme token and internal exports
-  - `f923596` Remove Claude local config and refresh agent docs
-  - `22cb0a0` Add detailed project context for agents
-  - `748d218` Refresh project context after PR #2 merge
-  - `2540033` Add automatic poster lookup when adding a title
-  - `a3d4a1f` Add Wikipedia fallback for anime poster lookup
-  - `8c2ec79` Show poster remove icon on hover instead of text button
-  - `4d061c8` Request persistent browser storage for the library
-- `main` and `origin/main` are at `72be5c9`.
+- PR **#5** (`feat/poster-lookup` → `main`) was merged as `065ecfb`; it consolidated the former PRs #3 (post-merge cleanup/docs), #4 (persistent storage) and #5 (automatic poster lookup, Wikipedia anime fallback, poster X-remove icon).
+- Follow-up commit `add859f` on the same `feat/poster-lookup` branch (PR #6) updates links/identity in `PROJECT_CONTEXT.md` after the GitHub username changed from `SaNNNDRO` to `SaNDROwait`; `main` and `origin/main` are at `065ecfb`.
+- Consolidated history of PR #5 (oldest → newest): `eb4c6e9`, `f923596`, `22cb0a0`, `748d218`, `2540033`, `a3d4a1f`, `8c2ec79`, `4d061c8`.
 - Already merged into `main` (kept on stale `feature/minimal-ui` at `22cb0a0`):
   - `ba47038` Minimalist UI, simplified navigation, single Library section
   - `b1265ff` Remove Netlify configuration
@@ -141,7 +134,7 @@ Working memory for SoloWatching after a redesign. Read this together with `AGENT
 
 ## 10. History / cleanup state and pending decisions
 - Redesign done on `feature/minimal-ui`, merged into `main` as `72be5c9` via PR #2.
-- Former PRs #3 (cleanup/docs), #4 (persistent storage) and #5 (poster lookup, Wikipedia anime fallback, poster X-remove icon) were consolidated into the single open PR #5 on `feat/poster-lookup`; their separate branches were removed.
+- Former PRs #3 (cleanup/docs), #4 (persistent storage) and #5 (poster lookup, Wikipedia anime fallback, poster X-remove icon) were consolidated into PR #5 on `feat/poster-lookup`, which was merged into `main` as `065ecfb`; separate branches for #3/#4 were removed. The GitHub owner was renamed `SaNNNDRO` → `SaNDROwait`; docs/links were updated in follow-up commit `add859f`.
 - Removed: `netlify.toml` (and AGENTS mention), `CLAUDE.local.md`, unused `--color-secondary` token, unused exports.
 - Docs updated: `README.md`, `AGENTS.md`, `PROJECT_CONTEXT.md` (poster lookup, persistent storage, tokens, flat minimal rules, layout, single Library section, AppLink).
 - Optional items awaiting explicit user approval: rewrite git history to purge Netlify commits (requires force-push to `main`), delete stale remote branch `origin/feature/minimal-ui`, remove/refine placeholder Statistics/Settings stubs, add real Statistics functionality.
