@@ -13,7 +13,8 @@ A client-only React + TypeScript + Vite + Tailwind v4 app for tracking movies, T
 - `src/media.ts`: the `MediaEntry` type, categories (`movie`, `series`, `anime`), and statuses (`planned`, `watching`, `completed`, `on-hold`, `dropped`) with their labels.
 - `src/lib/mediaDb.ts`: a minimal IndexedDB wrapper (database `solowatching`, store `media`). Posters are stored as `Blob`s on the entry.
 - `src/lib/posterSearch.ts`: free keyless poster lookup used by the add dialog (Shikimori/Wikipedia/Jikan for anime, TVMaze/Wikipedia for series, Wikipedia for movies); downloads the image as a `Blob`.
-- `src/hooks/useMediaLibrary.ts`: loads the library once in `App` and exposes `save` and `remove`. Entries are passed down as props.
+- `src/lib/backup.ts`: builds a JSON backup of the library (posters embedded as data URLs), validates/imports a backup file (converting posters back to blobs), and downloads it from Settings.
+- `src/hooks/useMediaLibrary.ts`: loads the library once in `App` and exposes `save`, `remove`, and `restore` (replaces the library from a backup). Entries are passed down as props.
 - `src/components/media/`: `MediaCard`, `MediaListItem`, `Poster`, `StatusBadge`, and `MediaFormDialog`, the add/edit form (only the add form runs automatic poster lookup; manual poster choice or removal disables it). `App` renders it once and pages open it through `onAdd` and `onOpen`.
 - `src/pages/`: one file per page. `LibraryPage` is the single Library section with all titles; it filters by category (Movies, TV Series, Anime), status, and search. There are no separate category pages or nav items.
 
