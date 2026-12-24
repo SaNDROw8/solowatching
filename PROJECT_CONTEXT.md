@@ -22,18 +22,18 @@ Working memory for SoloWatching after a redesign. Read this together with `AGENT
   - Example: `$env:Path = "C:\Program Files\nodejs;$env:Path"; & "C:\Program Files\nodejs\npm.cmd" run dev -- --strictPort`
   - Type-check without npm: `& "C:\Program Files\nodejs\node.exe" ".\node_modules\typescript\bin\tsc" --noEmit`
 - Git installed at `C:\Program Files\Git\cmd\git.exe` (not on default PATH; prepend `C:\Program Files\Git\cmd`).
-- GitHub CLI at `C:\Program Files\GitHub CLI\gh.exe`; logged in as `SaNNNDRO` (keyring, repo scope). Repo-local git identity: `SaNNNDRO` / `SaNNNDRO@users.noreply.github.com` (no global `~/.gitconfig`).
+- GitHub CLI at `C:\Program Files\GitHub CLI\gh.exe`; logged in as `SaNDROwait` (keyring, repo scope; account renamed from `SaNNNDRO`). Repo-local git identity: `SaNDROwait` / `107652750+SaNDROwait@users.noreply.github.com` (no global `~/.gitconfig`).
 - Dev server is normally running in background at **http://localhost:5173/** (`npm run dev -- --strictPort`). If it is not, start it the same way.
 - Quirk: after several rapid file edits Vite sometimes served a stale transformed module until restarted; if browser output looks stale, kill the Vite process listening on 5173 and restart.
 - Temp dir for scratch files: `C:\Users\sandro\AppData\Local\Temp\opencode` (e.g. PR body files).
 - Browser verification available via the `browser` skill (`tools.browser.*` in code mode; in-app Chromium viewport ~1000px wide, `prefers-reduced-motion: reduce` is active there, so CSS animations report duration `0s`).
 
 ## 4. Git / GitHub workflow (IMPORTANT)
-- Remote: `origin` = `https://github.com/SaNNNDRO/solowatching-webapp.git`.
+- Remote: `origin` = `https://github.com/SaNDROwait/solowatching-webapp.git`.
 - **Never push to `main` without explicit user approval.** All work goes through a PR.
 - **Branch policy (user request):** do not create a new branch for every small change. Use one working branch (at most two if two significant tasks run in parallel). Routine fixes, docs and follow-ups go into the current branch/PR; open a new PR only for a significant separate change and consolidate PRs instead of stacking many of them.
 - PR **#2** (`feature/minimal-ui` → `main`) was merged as `72be5c9`.
-- Open PR **#5** (https://github.com/SaNNNDRO/solowatching-webapp/pull/5), branch `feat/poster-lookup` → base `main`, consolidates the former PRs #3 (post-merge cleanup/docs), #4 (persistent storage) and #5 (automatic poster lookup). Full history (oldest → newest on the consolidated branch includes):
+- Open PR **#5** (https://github.com/SaNDROwait/solowatching-webapp/pull/5), branch `feat/poster-lookup` → base `main`, consolidates the former PRs #3 (post-merge cleanup/docs), #4 (persistent storage) and #5 (automatic poster lookup). Full history (oldest → newest on the consolidated branch includes):
   - `eb4c6e9` Remove unused theme token and internal exports
   - `f923596` Remove Claude local config and refresh agent docs
   - `22cb0a0` Add detailed project context for agents
