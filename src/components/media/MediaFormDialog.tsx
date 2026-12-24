@@ -10,11 +10,17 @@ import {
   type MediaStatus,
   type MediaType,
 } from '../../media'
+import { findPoster, POSTER_SOURCE_LABELS, type PosterSource } from '../../lib/posterSearch'
 import { Button } from '../ui/Button'
 import { Poster } from './Poster'
 
 const MAX_POSTER_BYTES = 10 * 1024 * 1024
 const MAX_YEAR = new Date().getFullYear() + 10
+const POSTER_LOOKUP_DELAY_MS = 600
+
+type PosterLookup =
+  | { status: 'idle' | 'searching' | 'empty' | 'error' }
+  | { status: 'found'; source: PosterSource }
 
 interface MediaFormDialogProps {
   /** The entry being edited, or undefined when adding a new one */
@@ -69,15 +75,66 @@ const inputClass =
 export function MediaFormDialog({ entry, defaultType, onSave, onDelete, onClose }: MediaFormDialogProps) {
   const dialogRef = useRef<HTMLDialogElement>(null)
   const fileRef = useRef<HTMLInputElement>(null)
+  const posterOriginRef = useRef<'none' | 'manual' | 'auto'>('none')
   const [draft, setDraft] = useState<Draft>(() => toDraft(entry, defaultType))
   const [error, setError] = useState<string>()
   const [busy, setBusy] = useState(false)
+  const [manualPoster, setManualPoster] = useState(false)
+  const [lookup, setLookup] = useState<PosterLookup>({ status: 'idle' })
   const titleId = useId()
+  const isNew = entry === undefined
+  const trimmedTitle = draft.title.trim()
 
   useEffect(() => {
     const dialog = dialogRef.current
     if (dialog && !dialog.open) dialog.showModal()
   }, [])
+
+  // While adding a new title, look up a poster from free sources after the user pauses typing.
+  useEffect(() => {
+    if (!isNew || manualPoster) return
+    if (trimmedTitle.length < 2) {
+      if (posterOriginRef.current === 'auto') {
+        posterOriginRef.current = 'none'
+        setDraft((d) => ({ ...d, poster: undefined }))
+      }
+      setLookup({ status: 'idle' })
+      return
+    }
+
+    const controller = new AbortController()
+    setLookup({ status: 'searching' })
+    const timer = window.setTimeout(() => {
+      findPoster(draft.type, trimmedTitle, controller.signal)
+        .then((result) => {
+          if (controller.signal.aborted) return
+          if (result.status === 'found') {
+            posterOriginRef.current = 'auto'
+            setDraft((d) => ({ ...d, poster: result.blob }))
+            setLookup({ status: 'found', source: result.source })
+            return
+          }
+          if (posterOriginRef.current === 'auto') {
+            posterOriginRef.current = 'none'
+            setDraft((d) => ({ ...d, poster: undefined }))
+          }
+          setLookup({ status: result.status === 'error' ? 'error' : 'empty' })
+        })
+        .catch(() => {
+          if (controller.signal.aborted) return
+          if (posterOriginRef.current === 'auto') {
+            posterOriginRef.current = 'none'
+            setDraft((d) => ({ ...d, poster: undefined }))
+          }
+          setLookup({ status: 'error' })
+        })
+    }, POSTER_LOOKUP_DELAY_MS)
+
+    return () => {
+      window.clearTimeout(timer)
+      controller.abort()
+    }
+  }, [isNew, manualPoster, trimmedTitle, draft.type])
 
   const update = <K extends keyof Draft>(key: K, value: Draft[K]) => setDraft((d) => ({ ...d, [key]: value }))
   const episodes = hasEpisodes(draft.type)
@@ -90,10 +147,33 @@ export function MediaFormDialog({ entry, defaultType, onSave, onDelete, onClose 
       setError('That image is larger than 10 MB. Please choose a smaller file.')
     } else {
       setError(undefined)
+      setManualPoster(true)
+      posterOriginRef.current = 'manual'
+      setLookup({ status: 'idle' })
       update('poster', file)
     }
     if (fileRef.current) fileRef.current.value = ''
   }
+
+  const removePoster = () => {
+    setManualPoster(true)
+    posterOriginRef.current = 'none'
+    setLookup({ status: 'idle' })
+    update('poster', undefined)
+  }
+
+  const posterHint =
+    lookup.status === 'searching'
+      ? 'Searching for a poster…'
+      : lookup.status === 'found'
+        ? `Poster from ${POSTER_SOURCE_LABELS[lookup.source]}`
+        : lookup.status === 'empty'
+          ? 'No poster found.'
+          : lookup.status === 'error'
+            ? 'Couldn’t load a poster. Check your connection.'
+            : draft.poster
+              ? 'Poster from your computer.'
+              : 'Optional. An image from your computer.'
 
   const handleSubmit = async (e: FormEvent) => {
     e.preventDefault()
@@ -198,14 +278,15 @@ export function MediaFormDialog({ entry, defaultType, onSave, onDelete, onClose 
             {draft.poster ? (
               <button
                 type="button"
-                onClick={() => update('poster', undefined)}
+                onClick={removePoster}
                 className="w-full text-center text-xs text-muted hover:text-ink"
               >
                 Remove poster
               </button>
-            ) : (
-              <p className="text-center text-[11px] leading-snug text-muted/80">Optional. An image from your computer.</p>
-            )}
+            ) : null}
+            <p className="text-center text-[11px] leading-snug text-muted/80" aria-live="polite">
+              {posterHint}
+            </p>
           </div>
 
           <div className="space-y-3.5">
