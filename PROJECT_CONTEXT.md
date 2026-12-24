@@ -4,8 +4,9 @@ Working memory for SoloWatching after a redesign. Read this together with `AGENT
 
 ## 1. What the app is
 - SoloWatching: a personal tracker for movies, TV series, and anime. **Not** a streaming/playback app.
-- Titles are entered manually through one form and stored only in the browser's IndexedDB (`solowatching` / store `media`). Posters are local image files stored as `Blob`s on the entry.
-- No backend, auth, cloud DB, external APIs, catalogs, metadata lookups, online search, or poster downloads. Do not add them unless the user asks.
+- Titles are entered manually through one form and stored only in the browser's IndexedDB (`solowatching` / store `media`). Posters are local image files or automatically looked up in the add dialog through free keyless sources (Shikimori, Wikipedia and MyAnimeList via Jikan for anime; TVMaze and Wikipedia for series; Wikipedia for movies) and stored as `Blob`s on the entry.
+- No backend, auth, cloud DB, paid services, API keys, media catalogs, metadata lookups, online search, or other external APIs. The poster lookup is the only external request and is free/keyless; don't add other services unless the user asks.
+- The app asks the browser for persistent storage (`navigator.storage.persist()`) on save and in Settings so the library is not cleared automatically.
 - Never show fake records or invented statistics; missing data = empty state.
 
 ## 2. Stack and versions
@@ -29,15 +30,19 @@ Working memory for SoloWatching after a redesign. Read this together with `AGENT
 
 ## 4. Git / GitHub workflow (IMPORTANT)
 - Remote: `origin` = `https://github.com/SaNNNDRO/solowatching-webapp.git`.
-- **Never push to `main` without explicit user approval.** All work goes through a PR:
-  - PR **#2** (`feature/minimal-ui` → `main`) was **merged** as `72be5c9` (includes `ba47038`, `b1265ff`).
-  - Current branch: `chore/post-merge-cleanup` (tracks `origin/chore/post-merge-cleanup`).
-  - Open PR: **#3** https://github.com/SaNNNDRO/solowatching-webapp/pull/3 → base `main`.
-  - `main` and `origin/main` are at `72be5c9`.
-- Commits on `chore/post-merge-cleanup` (oldest → newest):
+- **Never push to `main` without explicit user approval.** All work goes through a PR.
+- **Branch policy (user request):** do not create a new branch for every small change. Use one working branch (at most two if two significant tasks run in parallel). Routine fixes, docs and follow-ups go into the current branch/PR; open a new PR only for a significant separate change and consolidate PRs instead of stacking many of them.
+- PR **#2** (`feature/minimal-ui` → `main`) was merged as `72be5c9`.
+- Open PR **#5** (https://github.com/SaNNNDRO/solowatching-webapp/pull/5), branch `feat/poster-lookup` → base `main`, consolidates the former PRs #3 (post-merge cleanup/docs), #4 (persistent storage) and #5 (automatic poster lookup). Full history (oldest → newest on the consolidated branch includes):
   - `eb4c6e9` Remove unused theme token and internal exports
   - `f923596` Remove Claude local config and refresh agent docs
   - `22cb0a0` Add detailed project context for agents
+  - `748d218` Refresh project context after PR #2 merge
+  - `2540033` Add automatic poster lookup when adding a title
+  - `a3d4a1f` Add Wikipedia fallback for anime poster lookup
+  - `8c2ec79` Show poster remove icon on hover instead of text button
+  - `4d061c8` Request persistent browser storage for the library
+- `main` and `origin/main` are at `72be5c9`.
 - Already merged into `main` (kept on stale `feature/minimal-ui` at `22cb0a0`):
   - `ba47038` Minimalist UI, simplified navigation, single Library section
   - `b1265ff` Remove Netlify configuration
@@ -79,7 +84,9 @@ Working memory for SoloWatching after a redesign. Read this together with `AGENT
   - `hasEpisodes(type)` true for series/anime; `formatProgress(entry)` → `"Ep 4 / 12"`, `"Ep 4"`, or undefined; `byNewest(a,b)` = `b.createdAt - a.createdAt`.
   - `MediaTypeInfo` / `MediaStatusInfo` are internal (not exported).
 - `src/lib/mediaDb.ts` — IndexedDB wrapper: DB `solowatching` v1, store `media`, keyPath `id`; cached `dbPromise` (reset on failure to allow retry); `run(mode, action)` resolves on transaction complete; `getAllMedia()`, `putMedia(entry)`, `deleteMedia(id)`.
-- `src/hooks/useMediaLibrary.ts` — state `entries`, `status: 'loading' | 'ready' | 'error'` (internal type). On mount loads all, sorts `byNewest`, cancellation flag for unmount/StrictMode. `save(entry)` awaits `putMedia`, updates state (replace by id or prepend); `remove(id)` awaits `deleteMedia`, filters state. Returns memoized `{ entries, status, save, remove }`.
+- `src/lib/storage.ts` — persistent-storage helpers: `getStoragePersistence()` → `'persistent' | 'best-effort' | 'unsupported'`; `requestPersistentStorage()` calls `navigator.storage.persist()` (safe no-op when unsupported/fails; never blocks saving).
+- `src/lib/posterSearch.ts` — free keyless poster lookup used only by the add dialog: providers per category (anime: Shikimori → Wikipedia → Jikan/MyAnimeList; series: TVMaze → Wikipedia; movies: Wikipedia), 600 ms debounce in the dialog, 5 s request timeout, `AbortController` cancellation, downloads the image as a `Blob` (rejects SVG and >10 MB). Wikipedia uses `action=parse` section 0 and takes the first infobox image only when the infobox matches movie/series/anime markers.
+- `src/hooks/useMediaLibrary.ts` — state `entries`, `status: 'loading' | 'ready' | 'error'` (internal type). On mount loads all, sorts `byNewest`, cancellation flag for unmount/StrictMode. `save(entry)` fires `requestPersistentStorage()` without awaiting then awaits `putMedia`, updates state (replace by id or prepend); `remove(id)` awaits `deleteMedia`, filters state. Returns memoized `{ entries, status, save, remove }`.
 
 ### Components
 - `src/components/layout/Logo.tsx` — memo; accent square (`size-8 rounded-lg bg-primary`) with dark Play icon + wordmark "SoloWatching".
@@ -96,7 +103,7 @@ Working memory for SoloWatching after a redesign. Read this together with `AGENT
 - `src/components/media/StatusBadge.tsx` — flat rounded-md colored label from `MEDIA_STATUSES`.
 - `src/components/media/MediaCard.tsx` — memo; poster `aspect-[2/3] w-full border-b border-line`; favorite heart badge top-right (`bg-canvas/80 text-primary`); episode progress 2px line at poster bottom (`bg-primary`); body: title line-clamp-2, meta `type · year · progress`, bottom row StatusBadge + rating (`Star` amber + `8 / 10`); button with `aria-label="Edit {title}"`, `onOpen(entry)`, hover border only.
 - `src/components/media/MediaListItem.tsx` — memo; compact dashboard row: poster `h-12 w-8 rounded border border-line`, title, meta, StatusBadge; hover `bg-white/[0.03]`.
-- `src/components/media/MediaFormDialog.tsx` — native `<dialog>` with `showModal()` on mount; `Draft` string-state form; fields: poster file picker (image/*, max 10 MB, preview + remove), Title (required, maxLength 200, autoFocus), Category select, Status select, Year (optional whole 1870..currentYear+10), Rating select (1–10 / Not rated), Episodes watched & Total episodes (only when `hasEpisodes`, whole numbers, watched ≤ total), Notes (max 2000), Mark as favorite checkbox. On submit builds `MediaEntry` (`crypto.randomUUID()` for new, keeps `createdAt` on edit, `updatedAt = Date.now()`), `onSave` then `onClose`; error handling with `busy` flag; delete calls `window.confirm` then `onDelete(entry.id)`; footer Cancel / Add to library or Save changes / Remove title.
+- `src/components/media/MediaFormDialog.tsx` — native `<dialog>` with `showModal()` on mount; `Draft` string-state form; fields: poster picker/preview (image/*, max 10 MB), Title (required, maxLength 200, autoFocus), Category select, Status select, Year (optional whole 1870..currentYear+10), Rating select (1–10 / Not rated), Episodes watched & Total episodes (only when `hasEpisodes`, whole numbers, watched ≤ total), Notes (max 2000), Mark as favorite checkbox. In add mode it debounces the title/category and runs automatic poster lookup (`posterSearch.ts`), showing status under the poster; manual poster choice or removal disables auto-lookup for that dialog. When a poster exists the remove control is an X icon on the poster's top-right corner (shown on hover/focus on desktop, always visible on narrow screens); no text "Remove poster" button. On submit builds `MediaEntry` (`crypto.randomUUID()` for new, keeps `createdAt` on edit, `updatedAt = Date.now()`), `onSave` then `onClose`; error handling with `busy` flag; delete calls `window.confirm` then `onDelete(entry.id)`; footer Cancel / Add to library or Save changes / Remove title.
 
 ### Pages
 - `src/pages/Dashboard.tsx` — single-pass `useMemo` over newest-first entries computes stats + watching list (all watching) + favorites (first 5) + recent (first 5). Intro Card "Your watchlist starts here." with copy and buttons `Add a title` (onAdd) and `Open Library` (ghost, navigate `/library`). Four StatCards with links: Total titles → `/library`, Completed → `/library#completed`, Watching → `/library#watching`, Planned → `/library#planned`. Three SectionCards (Currently watching, Recently added, Favorites) each with "View all" AppLink aside (`/library#watching`, `/library`, `/favorites`) and EmptyState when empty; list uses `MediaListItem` in `ul.divide-y divide-line`.
@@ -107,7 +114,7 @@ Working memory for SoloWatching after a redesign. Read this together with `AGENT
   - UI: row 1 = category FilterTabs + count (`N titles`/`N movies` etc.) + `Add title` button; row 2 = status FilterTabs. Manual filter change calls `clearHash()` (`history.replaceState` to pathname without hash) then sets state. Grid `grid-cols-2 gap-3 sm:grid-cols-3 sm:gap-4 md:grid-cols-4 xl:grid-cols-5 2xl:grid-cols-6` of `MediaCard`; otherwise `Card` with `EmptyState` variants (search miss, empty section for chosen category, empty status filter); uses `Library` and `SearchX` icons.
 - `src/pages/Favorites.tsx` — memoized filter of `favorite` entries → same grid of `MediaCard` or `EmptyState` in Card.
 - `src/pages/Statistics.tsx` — info banner; 4 placeholder `SectionCard`s with compact `EmptyState` ("No data yet", descriptions): Watch activity, By media type, Time spent, Milestones. Explicitly says charts are not available yet — no invented numbers.
-- `src/pages/Settings.tsx` — static groups rendered from module const `GROUPS`: Appearance (Theme: Dark, Accent color: Indigo), Data & storage (Storage location: This browser, Import & export: Coming soon), About (Version: 0.1.0, Account: Not required).
+- `src/pages/Settings.tsx` — data-driven groups with `SettingRow`/`SettingGroup` components: Appearance (Theme: Dark), Data & storage (Storage protection status from `getStoragePersistence()` with a `Protect library` button calling `requestPersistentStorage()`; Storage location: This browser; Import & export: Coming soon), About (Version: 0.1.0, Account: Not required).
 
 ## 7. Styling system
 - All theme tokens in `src/index.css` `@theme`:
@@ -133,8 +140,8 @@ Working memory for SoloWatching after a redesign. Read this together with `AGENT
 - The test browser's IndexedDB has no user media entries (empty library state).
 
 ## 10. History / cleanup state and pending decisions
-- Redesign done on `feature/minimal-ui` (see commits in section 4), merged into `main` as `72be5c9` via PR #2.
-- Follow-up cleanup/docs commits are on `chore/post-merge-cleanup` in open PR #3.
+- Redesign done on `feature/minimal-ui`, merged into `main` as `72be5c9` via PR #2.
+- Former PRs #3 (cleanup/docs), #4 (persistent storage) and #5 (poster lookup, Wikipedia anime fallback, poster X-remove icon) were consolidated into the single open PR #5 on `feat/poster-lookup`; their separate branches were removed.
 - Removed: `netlify.toml` (and AGENTS mention), `CLAUDE.local.md`, unused `--color-secondary` token, unused exports.
-- Docs updated: `README.md` (pages list, single Library filters), `AGENTS.md` (tokens, flat minimal rules, layout, Library single section, AppLink), `PROJECT_CONTEXT.md`.
-- Optional items awaiting explicit user approval: rewrite git history to purge Netlify commits (requires force-push to `main`), delete stale remote branch `origin/feature/minimal-ui` after PR #3, remove/refine placeholder Statistics & Settings stubs, add real Statistics/Settings functionality.
+- Docs updated: `README.md`, `AGENTS.md`, `PROJECT_CONTEXT.md` (poster lookup, persistent storage, tokens, flat minimal rules, layout, single Library section, AppLink).
+- Optional items awaiting explicit user approval: rewrite git history to purge Netlify commits (requires force-push to `main`), delete stale remote branch `origin/feature/minimal-ui`, remove/refine placeholder Statistics/Settings stubs, add real Statistics functionality.
