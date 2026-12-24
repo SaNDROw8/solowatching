@@ -4,6 +4,28 @@ import { MEDIA_STATUS_IDS, MEDIA_TYPE_IDS } from '../media'
 export const BACKUP_APP = 'SoloWatching'
 export const BACKUP_VERSION = 1
 
+export type BackupErrorCode =
+  | 'invalidJson'
+  | 'notBackup'
+  | 'unsupportedVersion'
+  | 'invalidEntry'
+  | 'invalidPoster'
+  | 'unreadablePoster'
+
+/** A backup problem with a stable code so the UI can show it in the current language. */
+export class BackupError extends Error {
+  readonly code: BackupErrorCode
+  /** 1-based index of the invalid entry, when applicable */
+  readonly entry?: number
+
+  constructor(code: BackupErrorCode, entry?: number) {
+    super(code)
+    this.name = 'BackupError'
+    this.code = code
+    this.entry = entry
+  }
+}
+
 /** An entry whose poster is embedded as a data URL so the backup is one self-contained file. */
 export interface BackupEntry extends Omit<MediaEntry, 'poster'> {
   poster?: string
@@ -21,9 +43,9 @@ function blobToDataUrl(blob: Blob): Promise<string> {
     const reader = new FileReader()
     reader.onload = () => {
       if (typeof reader.result === 'string') resolve(reader.result)
-      else reject(new Error('Could not read the poster image.'))
+      else reject(new BackupError('unreadablePoster'))
     }
-    reader.onerror = () => reject(reader.error ?? new Error('Could not read the poster image.'))
+    reader.onerror = () => reject(new BackupError('unreadablePoster'))
     reader.readAsDataURL(blob)
   })
 }
@@ -80,13 +102,13 @@ function isRecord(value: unknown): value is Record<string, unknown> {
 
 function dataUrlToBlob(dataUrl: string): Blob {
   const match = /^data:([^;,]*)(;base64)?,(.*)$/s.exec(dataUrl)
-  if (!match || !match[2]) throw new Error('The poster image in the backup is invalid.')
+  if (!match || !match[2]) throw new BackupError('invalidPoster')
   const mime = match[1] || 'application/octet-stream'
   let binary: string
   try {
     binary = atob(match[3].replace(/\s+/g, ''))
   } catch {
-    throw new Error('The poster image in the backup is invalid.')
+    throw new BackupError('invalidPoster')
   }
   const bytes = new Uint8Array(binary.length)
   for (let i = 0; i < binary.length; i += 1) bytes[i] = binary.charCodeAt(i)
@@ -95,7 +117,7 @@ function dataUrlToBlob(dataUrl: string): Blob {
 
 function parseEntry(value: unknown, index: number): MediaEntry {
   const fail = (): never => {
-    throw new Error(`Backup entry ${index + 1} is invalid.`)
+    throw new BackupError('invalidEntry', index + 1)
   }
   if (!isRecord(value)) return fail()
 
@@ -157,16 +179,16 @@ export function parseLibraryBackup(text: string): MediaEntry[] {
   try {
     data = JSON.parse(text)
   } catch {
-    throw new Error("This file isn't valid JSON.")
+    throw new BackupError('invalidJson')
   }
   if (!isRecord(data) || data.app !== BACKUP_APP) {
-    throw new Error("This file isn't a SoloWatching backup.")
+    throw new BackupError('notBackup')
   }
   if (data.version !== BACKUP_VERSION) {
-    throw new Error('This backup version is not supported.')
+    throw new BackupError('unsupportedVersion')
   }
   if (!Array.isArray(data.entries)) {
-    throw new Error("This file isn't a SoloWatching backup.")
+    throw new BackupError('notBackup')
   }
   return data.entries.map(parseEntry)
 }

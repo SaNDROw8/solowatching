@@ -1,5 +1,6 @@
 import { Menu, Search } from 'lucide-react'
 import { memo, useEffect, useRef } from 'react'
+import { useI18n } from '../../i18n'
 import type { NavItem } from '../../navigation'
 
 interface HeaderProps {
@@ -10,7 +11,9 @@ interface HeaderProps {
 }
 
 export const Header = memo(function Header({ page, search, onSearchChange, onOpenMenu }: HeaderProps) {
+  const { m } = useI18n()
   const inputRef = useRef<HTMLInputElement>(null)
+  const nav = m.nav[page.id]
 
   // Ctrl/⌘ + K focuses search
   useEffect(() => {
@@ -32,25 +35,25 @@ export const Header = memo(function Header({ page, search, onSearchChange, onOpe
             type="button"
             onClick={onOpenMenu}
             className="grid size-9 shrink-0 place-items-center rounded-lg border border-line bg-card text-muted hover:text-ink lg:hidden"
-            aria-label="Open navigation"
+            aria-label={m.header.openNavigation}
           >
             <Menu className="size-4" />
           </button>
           <div>
-            <h1 className="font-display text-xl font-semibold tracking-tight text-ink sm:text-2xl">{page.label}</h1>
-            <p className="mt-0.5 text-sm text-muted">{page.description}</p>
+            <h1 className="font-display text-xl font-semibold tracking-tight text-ink sm:text-2xl">{nav.label}</h1>
+            <p className="mt-0.5 text-sm text-muted">{nav.description}</p>
           </div>
         </div>
 
         <label className="relative block w-full md:w-72">
-          <span className="sr-only">Search your library</span>
+          <span className="sr-only">{m.header.searchLabel}</span>
           <Search className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-muted" aria-hidden />
           <input
             ref={inputRef}
             type="search"
             value={search}
             onChange={(e) => onSearchChange(e.target.value)}
-            placeholder="Search titles…"
+            placeholder={m.header.searchPlaceholder}
             className="h-9 w-full rounded-lg border border-line bg-card pl-9 pr-16 text-sm text-ink placeholder:text-muted/70 focus:border-primary/60 focus:outline-none focus:ring-2 focus:ring-primary/20"
           />
           <kbd className="pointer-events-none absolute right-3 top-1/2 hidden -translate-y-1/2 rounded border border-line px-1.5 py-0.5 font-sans text-[10px] text-muted sm:block">

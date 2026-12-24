@@ -2,36 +2,13 @@ import { Database, Download, Info, Palette, Upload, type LucideIcon } from 'luci
 import { useEffect, useRef, useState, type ReactNode } from 'react'
 import { Button } from '../components/ui/Button'
 import { Card } from '../components/ui/Card'
-import { downloadLibraryBackup, parseLibraryBackup } from '../lib/backup'
+import { LanguageSwitch } from '../components/ui/LanguageSwitch'
+import { useI18n } from '../i18n'
+import { BackupError, downloadLibraryBackup, parseLibraryBackup } from '../lib/backup'
 import { getStoragePersistence, requestPersistentStorage, type StoragePersistence } from '../lib/storage'
 import type { MediaEntry } from '../media'
 
 type PersistenceDisplay = StoragePersistence | 'checking'
-
-const PERSISTENCE_INFO: Record<PersistenceDisplay, { label: string; description: string }> = {
-  checking: {
-    label: 'Checking…',
-    description: 'Checking how this browser stores your library.',
-  },
-  persistent: {
-    label: 'Protected',
-    description:
-      'Your library is saved permanently in this browser and will not be cleared automatically to free up space.',
-  },
-  'best-effort': {
-    label: 'Best-effort',
-    description:
-      'Your library is saved and stays after closing the browser, but the browser may clear it if device storage runs low.',
-  },
-  unsupported: {
-    label: 'Not supported',
-    description:
-      'This browser does not offer persistent storage. Your library is still saved in this browser, but clearing site data will remove it.',
-  },
-}
-
-const DECLINED_DESCRIPTION =
-  'The browser declined persistent storage. Your library is still saved in this browser, but clearing site data or low disk space may remove it.'
 
 interface SettingRowProps {
   label: string
@@ -90,6 +67,7 @@ type BackupStatus =
   | { state: 'error'; message: string }
 
 export function Settings({ entries, onRestore }: SettingsProps) {
+  const { m } = useI18n()
   const [persistence, setPersistence] = useState<PersistenceDisplay>('checking')
   const [requesting, setRequesting] = useState(false)
   const [declined, setDeclined] = useState(false)
@@ -105,6 +83,27 @@ export function Settings({ entries, onRestore }: SettingsProps) {
       cancelled = true
     }
   }, [])
+
+  const backupErrorMessage = (error: unknown, fallback: string): string => {
+    if (error instanceof BackupError) {
+      const errors = m.settings.backup.errors
+      switch (error.code) {
+        case 'invalidJson':
+          return errors.invalidJson
+        case 'notBackup':
+          return errors.notBackup
+        case 'unsupportedVersion':
+          return errors.unsupportedVersion
+        case 'invalidEntry':
+          return errors.invalidEntry(error.entry ?? 1)
+        case 'invalidPoster':
+          return errors.invalidPoster
+        case 'unreadablePoster':
+          return errors.unreadablePoster
+      }
+    }
+    return fallback
+  }
 
   const protectLibrary = async () => {
     setRequesting(true)
@@ -126,7 +125,7 @@ export function Settings({ entries, onRestore }: SettingsProps) {
     } catch (error) {
       setBackup({
         state: 'error',
-        message: error instanceof Error ? error.message : 'The backup could not be created.',
+        message: backupErrorMessage(error, m.settings.backup.createError),
       })
     }
   }
@@ -141,12 +140,13 @@ export function Settings({ entries, onRestore }: SettingsProps) {
     setBackup({ state: 'importing' })
     try {
       const restored = parseLibraryBackup(await file.text())
-      if (restored.length === 0) throw new Error('This backup does not contain any titles.')
+      if (restored.length === 0) {
+        setBackup({ state: 'error', message: m.settings.backup.emptyBackupError })
+        return
+      }
       if (entries.length > 0) {
-        const current = `${entries.length} ${entries.length === 1 ? 'title' : 'titles'}`
-        const incoming = `${restored.length} ${restored.length === 1 ? 'title' : 'titles'}`
         const confirmed = window.confirm(
-          `Replace your current library (${current}) with ${incoming} from "${file.name}"?`,
+          m.settings.backup.confirmReplace(entries.length, restored.length, file.name),
         )
         if (!confirmed) {
           setBackup({ state: 'idle' })
@@ -158,7 +158,7 @@ export function Settings({ entries, onRestore }: SettingsProps) {
     } catch (error) {
       setBackup({
         state: 'error',
-        message: error instanceof Error ? error.message : 'The backup could not be imported.',
+        message: backupErrorMessage(error, m.settings.backup.importError),
       })
     } finally {
       if (fileRef.current) fileRef.current.value = ''
@@ -167,49 +167,61 @@ export function Settings({ entries, onRestore }: SettingsProps) {
 
   const backupBusy = backup.state === 'saving' || backup.state === 'importing'
 
-  const persistenceInfo = PERSISTENCE_INFO[persistence]
+  const persistenceInfo = m.settings.persistentStorage.states[persistence]
   const persistenceDescription =
-    declined && persistence === 'best-effort' ? DECLINED_DESCRIPTION : persistenceInfo.description
+    declined && persistence === 'best-effort' ? m.settings.persistentStorage.declined : persistenceInfo.description
 
   return (
     <div className="max-w-3xl space-y-5">
-      <SettingGroup title="Appearance" icon={Palette}>
-        <SettingRow label="Theme" description="SoloWatching uses a dark interface." value="Dark" />
-        <SettingRow label="Accent color" description="Highlight color used across the app." value="Indigo" />
-      </SettingGroup>
-
-      <SettingGroup title="Data & storage" icon={Database}>
+      <SettingGroup title={m.settings.appearance} icon={Palette}>
         <SettingRow
-          label="Storage location"
-          description="Titles and posters are saved in this browser, on this device. Closing the browser keeps them."
-          value="This browser"
+          label={m.settings.language.label}
+          description={m.settings.language.description}
+          action={<LanguageSwitch />}
         />
         <SettingRow
-          label="Persistent storage"
+          label={m.settings.theme.label}
+          description={m.settings.theme.description}
+          value={m.settings.theme.value}
+        />
+        <SettingRow
+          label={m.settings.accent.label}
+          description={m.settings.accent.description}
+          value={m.settings.accent.value}
+        />
+      </SettingGroup>
+
+      <SettingGroup title={m.settings.dataAndStorage} icon={Database}>
+        <SettingRow
+          label={m.settings.storageLocation.label}
+          description={m.settings.storageLocation.description}
+          value={m.settings.storageLocation.value}
+        />
+        <SettingRow
+          label={m.settings.persistentStorage.label}
           description={persistenceDescription}
           value={persistenceInfo.label}
           action={
             persistence === 'best-effort' ? (
               <Button variant="ghost" onClick={protectLibrary} disabled={requesting}>
-                {requesting ? 'Requesting…' : 'Protect library'}
+                {requesting ? m.settings.persistentStorage.requesting : m.settings.persistentStorage.protect}
               </Button>
             ) : undefined
           }
         />
         <SettingRow
-          label="Backup"
+          label={m.settings.backup.label}
           description={
             <>
-              Download a JSON backup of your titles, progress, ratings, notes and posters, or import one to restore
-              your library.
+              {m.settings.backup.description}
               {backup.state === 'saved' && (
                 <span role="status" className="mt-1 block text-emerald-300">
-                  Backup downloaded as {backup.filename}.
+                  {m.settings.backup.downloaded(backup.filename)}
                 </span>
               )}
               {backup.state === 'imported' && (
                 <span role="status" className="mt-1 block text-emerald-300">
-                  Imported {backup.count} {backup.count === 1 ? 'title' : 'titles'} from {backup.filename}.
+                  {m.settings.backup.imported(backup.count, backup.filename)}
                 </span>
               )}
               {backup.state === 'error' && (
@@ -219,21 +231,21 @@ export function Settings({ entries, onRestore }: SettingsProps) {
               )}
             </>
           }
-          value={entries.length === 0 ? 'Empty' : `${entries.length} ${entries.length === 1 ? 'title' : 'titles'}`}
+          value={entries.length === 0 ? m.settings.backup.empty : m.common.count('titles', entries.length)}
           action={
             <>
               <Button
                 variant="ghost"
                 onClick={saveBackup}
                 disabled={entries.length === 0 || backupBusy}
-                title={entries.length === 0 ? 'Add titles to your library before downloading a backup.' : undefined}
+                title={entries.length === 0 ? m.settings.backup.downloadDisabledHint : undefined}
               >
                 <Download className="size-4" aria-hidden />
-                {backup.state === 'saving' ? 'Preparing…' : 'Download backup'}
+                {backup.state === 'saving' ? m.settings.backup.preparing : m.settings.backup.download}
               </Button>
               <Button variant="ghost" onClick={chooseBackupFile} disabled={backupBusy}>
                 <Upload className="size-4" aria-hidden />
-                {backup.state === 'importing' ? 'Importing…' : 'Import backup'}
+                {backup.state === 'importing' ? m.settings.backup.importing : m.settings.backup.import}
               </Button>
               <input
                 ref={fileRef}
@@ -247,9 +259,17 @@ export function Settings({ entries, onRestore }: SettingsProps) {
         />
       </SettingGroup>
 
-      <SettingGroup title="About" icon={Info}>
-        <SettingRow label="Version" description="SoloWatching personal media tracker." value="0.1.0" />
-        <SettingRow label="Account" description="No sign-up needed — SoloWatching is just for you." value="Not required" />
+      <SettingGroup title={m.settings.about} icon={Info}>
+        <SettingRow
+          label={m.settings.version.label}
+          description={m.settings.version.description}
+          value={m.settings.version.value}
+        />
+        <SettingRow
+          label={m.settings.account.label}
+          description={m.settings.account.description}
+          value={m.settings.account.value}
+        />
       </SettingGroup>
     </div>
   )

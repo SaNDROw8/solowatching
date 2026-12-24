@@ -1,4 +1,5 @@
 import { memo, useEffect, useState } from 'react'
+import { useI18n } from '../../i18n'
 import { MEDIA_TYPES, type MediaType } from '../../media'
 
 interface PosterProps {
@@ -11,6 +12,7 @@ interface PosterProps {
 
 /** Shows a locally chosen poster image, or the category icon when there isn't one. */
 export const Poster = memo(function Poster({ poster, type, title, className = '', iconClassName = 'size-8' }: PosterProps) {
+  const { m } = useI18n()
   const [loaded, setLoaded] = useState<{ blob: Blob; url: string }>()
 
   useEffect(() => {
@@ -29,7 +31,7 @@ export const Poster = memo(function Poster({ poster, type, title, className = ''
       {url ? (
         <img
           src={url}
-          alt={`Poster for ${title}`}
+          alt={m.common.posterAlt(title)}
           loading="lazy"
           decoding="async"
           draggable={false}

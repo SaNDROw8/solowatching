@@ -3,6 +3,7 @@ import { Header } from './components/layout/Header'
 import { Sidebar } from './components/layout/Sidebar'
 import { useMediaLibrary } from './hooks/useMediaLibrary'
 import { useRoute } from './hooks/useRoute'
+import { useI18n } from './i18n'
 import type { MediaEntry, MediaType } from './media'
 import { findNavItem, type NavItem } from './navigation'
 
@@ -63,6 +64,7 @@ function Loading({ label }: { label: string }) {
 
 export default function App() {
   const { pathname, hash, navigate } = useRoute()
+  const { m } = useI18n()
   const [search, setSearch] = useState('')
   // Filtering runs on the deferred value so typing in the search box stays responsive
   const deferredSearch = useDeferredValue(search)
@@ -72,8 +74,8 @@ export default function App() {
   const page = useMemo(() => findNavItem(pathname), [pathname])
 
   useEffect(() => {
-    document.title = page.id === 'dashboard' ? 'SoloWatching' : `${page.label} · SoloWatching`
-  }, [page])
+    document.title = page.id === 'dashboard' ? 'SoloWatching' : `${m.nav[page.id].label} · SoloWatching`
+  }, [page, m])
 
   const openAdd = useCallback((type: MediaType = 'movie') => setForm({ mode: 'add', type }), [])
   const openEdit = useCallback((entry: MediaEntry) => setForm({ mode: 'edit', entry }), [])
@@ -103,14 +105,13 @@ export default function App() {
         <main className="mx-auto max-w-7xl px-5 py-6 sm:px-8">
           {library.status === 'error' && (
             <p role="alert" className="mb-6 rounded-lg border border-rose-400/25 bg-rose-400/10 px-4 py-3 text-sm text-rose-200">
-              Your library couldn't be opened in this browser. SoloWatching stores titles in the browser's local
-              database (IndexedDB), which may be turned off — for example in some private browsing modes.
+              {m.common.libraryError}
             </p>
           )}
           {library.status === 'loading' ? (
-            <Loading label="Loading your library…" />
+            <Loading label={m.common.loadingLibrary} />
           ) : (
-            <Suspense fallback={<Loading label="Loading…" />}>
+            <Suspense fallback={<Loading label={m.common.loading} />}>
               {/* keyed by page so each section change plays a short fade-in */}
               <div key={page.id} className="animate-page">
                 {content}

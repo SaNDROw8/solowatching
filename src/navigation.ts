@@ -4,19 +4,16 @@ export type PageId = 'dashboard' | 'library' | 'favorites' | 'statistics' | 'set
 
 export interface NavItem {
   id: PageId
-  label: string
   path: string
   icon: LucideIcon
-  /** Short line shown under the page heading */
-  description: string
 }
 
 export const NAV_ITEMS: NavItem[] = [
-  { id: 'dashboard', label: 'Dashboard', path: '/', icon: LayoutDashboard, description: 'An overview of everything you watch.' },
-  { id: 'library', label: 'Library', path: '/library', icon: Library, description: 'Every title you track, in one place.' },
-  { id: 'favorites', label: 'Favorites', path: '/favorites', icon: Heart, description: 'The titles you love most.' },
-  { id: 'statistics', label: 'Statistics', path: '/statistics', icon: ChartColumn, description: 'Insights into your watching habits.' },
-  { id: 'settings', label: 'Settings', path: '/settings', icon: Settings, description: 'Preferences for your SoloWatching app.' },
+  { id: 'dashboard', path: '/', icon: LayoutDashboard },
+  { id: 'library', path: '/library', icon: Library },
+  { id: 'favorites', path: '/favorites', icon: Heart },
+  { id: 'statistics', path: '/statistics', icon: ChartColumn },
+  { id: 'settings', path: '/settings', icon: Settings },
 ]
 
 export function findNavItem(pathname: string): NavItem {

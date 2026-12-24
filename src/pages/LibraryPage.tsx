@@ -5,16 +5,11 @@ import { Button } from '../components/ui/Button'
 import { Card } from '../components/ui/Card'
 import { EmptyState } from '../components/ui/EmptyState'
 import { FilterTabs } from '../components/ui/FilterTabs'
-import { MEDIA_STATUS_IDS, MEDIA_STATUSES, MEDIA_TYPE_IDS, type MediaEntry, type MediaStatus, type MediaType } from '../media'
+import { useI18n, type CountNoun } from '../i18n'
+import { MEDIA_STATUS_IDS, MEDIA_TYPE_IDS, type MediaEntry, type MediaStatus, type MediaType } from '../media'
 
-const TYPE_LABELS: Record<MediaType, string> = { movie: 'Movies', series: 'TV Series', anime: 'Anime' }
-const TYPE_NOUNS: Record<MediaType, string> = { movie: 'movies', series: 'series', anime: 'anime' }
-
-const TYPE_FILTERS = ['All', ...MEDIA_TYPE_IDS.map((id) => TYPE_LABELS[id])] as const
-const STATUS_FILTERS = ['All', ...MEDIA_STATUS_IDS.map((id) => MEDIA_STATUSES[id].label)] as const
-
-type TypeFilter = (typeof TYPE_FILTERS)[number]
-type StatusFilter = (typeof STATUS_FILTERS)[number]
+type TypeFilter = 'all' | MediaType
+type StatusFilter = 'all' | MediaStatus
 
 interface LibraryPageProps {
   entries: MediaEntry[]
@@ -23,27 +18,29 @@ interface LibraryPageProps {
   onOpen: (entry: MediaEntry) => void
 }
 
-function typeFromLabel(label: TypeFilter): MediaType | undefined {
-  return MEDIA_TYPE_IDS.find((id) => TYPE_LABELS[id] === label)
-}
-
-function statusFromLabel(label: StatusFilter): MediaStatus | undefined {
-  return MEDIA_STATUS_IDS.find((id) => MEDIA_STATUSES[id].label === label)
-}
-
 /** "/library#watching" opens the library already filtered to Watching */
 function initialStatusFilter(): StatusFilter {
-  const status = MEDIA_STATUS_IDS.find((id) => id === window.location.hash.slice(1))
-  return status ? MEDIA_STATUSES[status].label : 'All'
+  const hash = window.location.hash.slice(1)
+  return MEDIA_STATUS_IDS.find((id) => id === hash) ?? 'all'
 }
 
 export function LibraryPage({ entries, search, onAdd, onOpen }: LibraryPageProps) {
-  const [typeFilter, setTypeFilter] = useState<TypeFilter>('All')
+  const { m } = useI18n()
+  const [typeFilter, setTypeFilter] = useState<TypeFilter>('all')
   const [statusFilter, setStatusFilter] = useState<StatusFilter>(initialStatusFilter)
   const query = search.trim()
   const needle = query.toLowerCase()
-  const type = typeFromLabel(typeFilter)
-  const status = statusFromLabel(statusFilter)
+  const type = typeFilter === 'all' ? undefined : typeFilter
+  const status = statusFilter === 'all' ? undefined : statusFilter
+
+  const typeOptions = [
+    { value: 'all' as const, label: m.common.all },
+    ...MEDIA_TYPE_IDS.map((id) => ({ value: id, label: m.library.typeLabels[id] })),
+  ]
+  const statusOptions = [
+    { value: 'all' as const, label: m.common.all },
+    ...MEDIA_STATUS_IDS.map((id) => ({ value: id, label: m.statuses[id] })),
+  ]
 
   const inSection = useMemo(() => (type ? entries.filter((e) => e.type === type) : entries), [entries, type])
   const visible = useMemo(
@@ -59,11 +56,10 @@ export function LibraryPage({ entries, search, onAdd, onOpen }: LibraryPageProps
     if (window.location.hash) window.history.replaceState(null, '', window.location.pathname)
   }
 
-  const noun = type ? TYPE_NOUNS[type] : 'titles'
-  const filterLabel = status ? `${statusFilter.toLowerCase()} ${noun}` : noun
+  const noun: CountNoun = type ?? 'titles'
   const addButton = (
     <Button onClick={onAdd}>
-      <Plus className="size-4" aria-hidden /> Add title
+      <Plus className="size-4" aria-hidden /> {m.common.addTitle}
     </Button>
   )
 
@@ -72,8 +68,8 @@ export function LibraryPage({ entries, search, onAdd, onOpen }: LibraryPageProps
       <div className="flex flex-col gap-3">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <FilterTabs
-            label="Filter by category"
-            options={TYPE_FILTERS}
+            label={m.library.filterCategory}
+            options={typeOptions}
             value={typeFilter}
             onChange={(next) => {
               clearHash()
@@ -82,14 +78,15 @@ export function LibraryPage({ entries, search, onAdd, onOpen }: LibraryPageProps
           />
           <div className="flex items-center gap-4">
             <p className="text-sm text-muted">
-              <span className="font-semibold tabular-nums text-ink">{visible.length}</span> {noun}
+              <span className="font-semibold tabular-nums text-ink">{visible.length}</span>{' '}
+              {m.common.noun(noun, visible.length)}
             </p>
             {addButton}
           </div>
         </div>
         <FilterTabs
-          label="Filter by status"
-          options={STATUS_FILTERS}
+          label={m.library.filterStatus}
+          options={statusOptions}
           value={statusFilter}
           onChange={(next) => {
             clearHash()
@@ -109,27 +106,25 @@ export function LibraryPage({ entries, search, onAdd, onOpen }: LibraryPageProps
           {query ? (
             <EmptyState
               icon={SearchX}
-              title={`No results for “${query}”`}
+              title={m.library.noResults(query)}
               description={
-                inSection.length === 0
-                  ? `You haven't added any ${noun} yet, so there's nothing to search.`
-                  : `None of your ${filterLabel} match that title.`
+                inSection.length === 0 ? m.library.searchEmpty(noun) : m.library.searchNoMatch(noun, status)
               }
             />
           ) : inSection.length === 0 ? (
             <EmptyState
               icon={Library}
-              title={`No ${noun} yet`}
-              description={`Add the ${noun} you've watched, are watching, or plan to watch. You enter the details yourself, and everything stays in this browser.`}
+              title={m.library.emptySectionTitle(noun)}
+              description={m.library.emptySectionDescription(noun)}
               action={addButton}
             />
-          ) : (
+          ) : status ? (
             <EmptyState
               icon={Library}
-              title={`No ${filterLabel}`}
-              description={`None of your ${noun} are marked as ${statusFilter.toLowerCase()} right now.`}
+              title={m.library.emptyFilterTitle(noun, status)}
+              description={m.library.emptyFilterDescription(noun, status)}
             />
-          )}
+          ) : null}
         </Card>
       )}
     </div>
