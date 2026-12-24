@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useMemo, useState } from 'react'
 import { deleteMedia, getAllMedia, putMedia } from '../lib/mediaDb'
+import { requestPersistentStorage } from '../lib/storage'
 import { byNewest, type MediaEntry } from '../media'
 
 export type LibraryStatus = 'loading' | 'ready' | 'error'
@@ -26,6 +27,9 @@ export function useMediaLibrary() {
   }, [])
 
   const save = useCallback(async (entry: MediaEntry) => {
+    // Ask the browser to keep the library while we still have the user's action
+    // context; failing to get persistent storage must not block saving.
+    void requestPersistentStorage()
     await putMedia(entry)
     setEntries((prev) => {
       const exists = prev.some((e) => e.id === entry.id)
