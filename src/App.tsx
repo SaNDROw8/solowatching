@@ -48,7 +48,7 @@ function renderPage(page: NavItem, { entries, search, hash, navigate, openAdd, o
     case 'statistics':
       return <Statistics total={entries.length} />
     case 'settings':
-      return <Settings />
+      return <Settings entries={entries} />
   }
 }
 

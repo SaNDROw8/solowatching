@@ -1,8 +1,10 @@
-import { Database, Info, Palette, type LucideIcon } from 'lucide-react'
+import { Database, Download, Info, Palette, type LucideIcon } from 'lucide-react'
 import { useEffect, useState, type ReactNode } from 'react'
 import { Button } from '../components/ui/Button'
 import { Card } from '../components/ui/Card'
+import { downloadLibraryBackup } from '../lib/backup'
 import { getStoragePersistence, requestPersistentStorage, type StoragePersistence } from '../lib/storage'
+import type { MediaEntry } from '../media'
 
 type PersistenceDisplay = StoragePersistence | 'checking'
 
@@ -33,7 +35,7 @@ const DECLINED_DESCRIPTION =
 
 interface SettingRowProps {
   label: string
-  description: string
+  description: ReactNode
   value?: string
   action?: ReactNode
 }
@@ -74,10 +76,21 @@ function SettingGroup({ title, icon: Icon, children }: SettingGroupProps) {
   )
 }
 
-export function Settings() {
+interface SettingsProps {
+  entries: MediaEntry[]
+}
+
+type BackupStatus =
+  | { state: 'idle' }
+  | { state: 'saving' }
+  | { state: 'saved'; filename: string }
+  | { state: 'error'; message: string }
+
+export function Settings({ entries }: SettingsProps) {
   const [persistence, setPersistence] = useState<PersistenceDisplay>('checking')
   const [requesting, setRequesting] = useState(false)
   const [declined, setDeclined] = useState(false)
+  const [backup, setBackup] = useState<BackupStatus>({ state: 'idle' })
 
   useEffect(() => {
     let cancelled = false
@@ -98,6 +111,19 @@ export function Settings() {
       setDeclined(!granted && state === 'best-effort')
     } finally {
       setRequesting(false)
+    }
+  }
+
+  const saveBackup = async () => {
+    setBackup({ state: 'saving' })
+    try {
+      const filename = await downloadLibraryBackup(entries)
+      setBackup({ state: 'saved', filename })
+    } catch (error) {
+      setBackup({
+        state: 'error',
+        message: error instanceof Error ? error.message : 'The backup could not be created.',
+      })
     }
   }
 
@@ -132,8 +158,33 @@ export function Settings() {
         />
         <SettingRow
           label="Backup"
-          description="Export or import your library as a file."
-          value="Coming soon"
+          description={
+            <>
+              Download a JSON file with all your titles, progress, ratings, notes and posters.
+              {backup.state === 'saved' && (
+                <span role="status" className="mt-1 block text-emerald-300">
+                  Backup downloaded as {backup.filename}.
+                </span>
+              )}
+              {backup.state === 'error' && (
+                <span role="alert" className="mt-1 block text-rose-300">
+                  {backup.message}
+                </span>
+              )}
+            </>
+          }
+          value={entries.length === 0 ? 'Empty' : `${entries.length} ${entries.length === 1 ? 'title' : 'titles'}`}
+          action={
+            <Button
+              variant="ghost"
+              onClick={saveBackup}
+              disabled={entries.length === 0 || backup.state === 'saving'}
+              title={entries.length === 0 ? 'Add titles to your library before downloading a backup.' : undefined}
+            >
+              <Download className="size-4" aria-hidden />
+              {backup.state === 'saving' ? 'Preparing…' : 'Download backup'}
+            </Button>
+          }
         />
       </SettingGroup>
 
