@@ -49,11 +49,13 @@ export const MediaCard = memo(function MediaCard({ entry, onOpen }: MediaCardPro
         )}
       </div>
       <div className="flex flex-1 flex-col gap-1 p-3">
-        <h3 className="line-clamp-2 min-h-10 text-sm font-medium leading-snug text-ink transition-colors group-hover:text-primary">
+        <h3 className="line-clamp-2 min-h-[2.6rem] text-[15px] font-medium leading-snug tracking-[-0.01em] text-ink transition-colors group-hover:text-primary">
           {entry.title}
         </h3>
-        <p className="flex flex-wrap items-center gap-x-1.5 text-xs text-muted">
-          <span>{m.types[entry.type]}</span>
+        <p className="flex flex-wrap items-center gap-x-1.5 gap-y-0.5 text-xs text-muted">
+          <span className="text-[11px] font-medium uppercase tracking-[0.08em] text-muted/75">
+            {m.types[entry.type]}
+          </span>
           {entry.year !== undefined && <span>· {entry.year}</span>}
           {progress && <span>· {progress}</span>}
         </p>
