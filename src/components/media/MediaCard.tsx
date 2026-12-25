@@ -23,7 +23,7 @@ export const MediaCard = memo(function MediaCard({ entry, onOpen }: MediaCardPro
       type="button"
       onClick={() => onOpen(entry)}
       aria-label={m.common.editAria(entry.title)}
-      className="group flex flex-col overflow-hidden rounded-xl border border-line bg-card text-left transition-colors hover:border-primary/60"
+      className="group relative flex h-full flex-col overflow-hidden rounded-xl border border-line bg-card text-left transition-[translate,border-color,box-shadow] duration-300 ease-out hover:z-10 hover:-translate-y-1 hover:border-primary/60 hover:shadow-[0_14px_34px_-12px_rgba(157,155,245,0.5)] focus-visible:z-10 focus-visible:-translate-y-1 focus-visible:border-primary/60 focus-visible:shadow-[0_14px_34px_-12px_rgba(157,155,245,0.5)] motion-reduce:hover:translate-y-0 motion-reduce:focus-visible:translate-y-0"
     >
       <div className="relative">
         <Poster
@@ -32,6 +32,7 @@ export const MediaCard = memo(function MediaCard({ entry, onOpen }: MediaCardPro
           title={entry.title}
           className="aspect-[2/3] w-full border-b border-line"
           iconClassName="size-8"
+          imageClassName="transition-[filter] duration-500 ease-out group-hover:brightness-105"
         />
         {entry.favorite && (
           <span
@@ -48,7 +49,7 @@ export const MediaCard = memo(function MediaCard({ entry, onOpen }: MediaCardPro
         )}
       </div>
       <div className="flex flex-1 flex-col gap-1 p-3">
-        <h3 className="line-clamp-2 text-sm font-medium leading-snug text-ink transition-colors group-hover:text-primary">
+        <h3 className="line-clamp-2 min-h-10 text-sm font-medium leading-snug text-ink transition-colors group-hover:text-primary">
           {entry.title}
         </h3>
         <p className="flex flex-wrap items-center gap-x-1.5 text-xs text-muted">

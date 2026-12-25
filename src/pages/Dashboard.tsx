@@ -16,10 +16,11 @@ interface DashboardProps {
   onOpen: (entry: MediaEntry) => void
 }
 
-const RECENT_LIMIT = 6
+const RECENT_LIMIT = 5
 const WATCHING_LIMIT = 6
-const FAVORITES_LIMIT = 6
-const POSTER_GRID = 'grid grid-cols-2 gap-4 sm:grid-cols-3 sm:gap-5 xl:grid-cols-4 xl:gap-6'
+const FAVORITES_LIMIT = 5
+// Poster cards keep a consistent 2:3 shape; 2 → 3 → 4 → 5 columns fill one row on wide screens
+const POSTER_GRID = 'grid grid-cols-2 gap-4 sm:grid-cols-3 sm:gap-4 lg:grid-cols-4 lg:gap-5 xl:grid-cols-5'
 
 /** Compact progress card for the Continue watching section */
 function ContinueCard({ entry, onOpen }: { entry: MediaEntry; onOpen: (entry: MediaEntry) => void }) {
@@ -124,7 +125,7 @@ export function Dashboard({ entries, onNavigate, onAdd, onOpen }: DashboardProps
   )
 
   return (
-    <div className="space-y-12">
+    <div className="space-y-10">
       <section className="flex flex-col gap-5 sm:flex-row sm:items-end sm:justify-between">
         <div className="max-w-xl space-y-2">
           <h2 className="font-display text-3xl font-semibold tracking-tight text-ink sm:text-4xl">
