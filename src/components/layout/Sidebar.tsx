@@ -41,11 +41,19 @@ export const Sidebar = memo(function Sidebar({ activeId, open, onClose, onNaviga
             onClose()
           }}
           aria-current={active ? 'page' : undefined}
-          className={`flex items-center gap-2.5 rounded-lg px-3 py-2 text-sm transition-colors ${
-            active ? 'bg-white/[0.06] font-medium text-ink' : 'text-muted hover:bg-white/[0.03] hover:text-ink'
+          className={`group flex items-center gap-2.5 rounded-lg px-3 py-2 text-sm transition-[color,background-color,translate,scale] duration-200 ease-smooth active:scale-[0.98] motion-reduce:active:scale-100 ${
+            active
+              ? 'bg-white/[0.06] font-medium text-ink'
+              : 'text-muted hover:translate-x-0.5 hover:bg-white/[0.04] hover:text-ink motion-reduce:hover:translate-x-0'
           }`}
         >
-          <Icon className={`size-[18px] shrink-0 ${active ? 'text-primary' : 'text-muted'}`} strokeWidth={1.8} aria-hidden />
+          <Icon
+            className={`size-[18px] shrink-0 transition-[color,scale] duration-200 ease-smooth group-hover:scale-110 motion-reduce:group-hover:scale-100 ${
+              active ? 'text-primary' : 'text-muted'
+            }`}
+            strokeWidth={1.8}
+            aria-hidden
+          />
           {m.nav[id].label}
         </AppLink>
       </li>
@@ -58,13 +66,13 @@ export const Sidebar = memo(function Sidebar({ activeId, open, onClose, onNaviga
       <div
         onClick={onClose}
         aria-hidden
-        className={`fixed inset-0 z-30 bg-black/60 transition-opacity duration-200 lg:hidden ${
+        className={`fixed inset-0 z-30 bg-black/60 transition-opacity duration-200 ease-smooth lg:hidden ${
           open ? 'opacity-100' : 'pointer-events-none opacity-0'
         }`}
       />
 
       <aside
-        className={`fixed inset-y-0 left-0 z-40 flex w-60 flex-col border-r border-line bg-sidebar transition-transform duration-200 lg:translate-x-0 ${
+        className={`fixed inset-y-0 left-0 z-40 flex w-60 flex-col border-r border-line bg-sidebar transition-transform duration-200 ease-smooth lg:translate-x-0 ${
           open ? 'translate-x-0' : '-translate-x-full'
         }`}
       >
@@ -73,7 +81,7 @@ export const Sidebar = memo(function Sidebar({ activeId, open, onClose, onNaviga
           <button
             type="button"
             onClick={onClose}
-            className="grid size-8 place-items-center rounded-lg text-muted hover:bg-white/[0.06] hover:text-ink lg:hidden"
+            className="grid size-8 place-items-center rounded-lg text-muted transition-[color,background-color,scale] duration-200 ease-smooth hover:bg-white/[0.06] hover:text-ink active:scale-95 motion-reduce:active:scale-100 lg:hidden"
             aria-label={m.sidebar.closeNavigation}
           >
             <X className="size-4" />

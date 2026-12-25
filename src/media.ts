@@ -37,16 +37,16 @@ export const MEDIA_TYPES: Record<MediaType, MediaTypeInfo> = {
 export const MEDIA_TYPE_IDS = Object.keys(MEDIA_TYPES) as MediaType[]
 
 interface MediaStatusInfo {
-  /** Tailwind classes for the status badge */
-  badge: string
+  /** Tailwind class for the colored dot in the subtle status label */
+  dot: string
 }
 
 export const MEDIA_STATUSES: Record<MediaStatus, MediaStatusInfo> = {
-  planned: { badge: 'bg-sky-400/10 text-sky-300' },
-  watching: { badge: 'bg-primary/15 text-primary' },
-  completed: { badge: 'bg-emerald-400/10 text-emerald-300' },
-  'on-hold': { badge: 'bg-amber-400/10 text-amber-300' },
-  dropped: { badge: 'bg-rose-400/10 text-rose-300' },
+  planned: { dot: 'bg-sky-300' },
+  watching: { dot: 'bg-primary' },
+  completed: { dot: 'bg-emerald-300' },
+  'on-hold': { dot: 'bg-amber-300' },
+  dropped: { dot: 'bg-rose-300' },
 }
 
 export const MEDIA_STATUS_IDS = Object.keys(MEDIA_STATUSES) as MediaStatus[]

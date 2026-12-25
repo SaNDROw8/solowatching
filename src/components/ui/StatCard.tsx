@@ -5,9 +5,10 @@ import { AppLink } from './AppLink'
 interface StatCardProps {
   label: string
   value: number
+  /** Shown as a tooltip on hover */
   hint: string
   icon: LucideIcon
-  /** When set, the card links to that section */
+  /** When set, the stat links to that section */
   href?: string
   onNavigate?: (path: string) => void
 }
@@ -15,12 +16,15 @@ interface StatCardProps {
 export const StatCard = memo(function StatCard({ label, value, hint, icon: Icon, href, onNavigate }: StatCardProps) {
   const content = (
     <>
-      <div className="flex items-start justify-between gap-3">
-        <p className="text-sm text-muted">{label}</p>
-        <Icon className="size-4 shrink-0 text-muted" strokeWidth={1.9} aria-hidden />
-      </div>
-      <p className="mt-2 font-display text-2xl font-semibold tabular-nums text-ink">{value}</p>
-      <p className="mt-1 text-xs text-muted">{hint}</p>
+      <span className="grid size-10 shrink-0 place-items-center rounded-xl bg-primary/10 text-primary transition-[background-color,scale] duration-200 ease-smooth group-hover:scale-105 group-hover:bg-primary/15 motion-reduce:group-hover:scale-100">
+        <Icon className="size-4" strokeWidth={1.9} aria-hidden />
+      </span>
+      <span className="min-w-0">
+        <span className="block font-display text-2xl font-semibold leading-none tabular-nums text-ink">{value}</span>
+        <span className="mt-1.5 block truncate text-xs text-muted transition-colors duration-200 ease-smooth group-hover:text-primary">
+          {label}
+        </span>
+      </span>
     </>
   )
 
@@ -29,12 +33,17 @@ export const StatCard = memo(function StatCard({ label, value, hint, icon: Icon,
       <AppLink
         to={href}
         onNavigate={onNavigate}
-        className="block rounded-xl border border-line bg-card p-4 transition-colors hover:border-primary/40 sm:p-5"
+        title={hint}
+        className="group flex translate-y-0 items-center gap-3 rounded-xl p-3 transition-[background-color,translate] duration-200 ease-smooth hover:-translate-y-0.5 hover:bg-primary/[0.06] motion-reduce:hover:translate-y-0"
       >
         {content}
       </AppLink>
     )
   }
 
-  return <div className="rounded-xl border border-line bg-card p-4 sm:p-5">{content}</div>
+  return (
+    <div title={hint} className="group flex items-center gap-3 rounded-xl p-3">
+      {content}
+    </div>
+  )
 })

@@ -8,10 +8,18 @@ interface PosterProps {
   title: string
   className?: string
   iconClassName?: string
+  imageClassName?: string
 }
 
 /** Shows a locally chosen poster image, or the category icon when there isn't one. */
-export const Poster = memo(function Poster({ poster, type, title, className = '', iconClassName = 'size-8' }: PosterProps) {
+export const Poster = memo(function Poster({
+  poster,
+  type,
+  title,
+  className = '',
+  iconClassName = 'size-8',
+  imageClassName = '',
+}: PosterProps) {
   const { m } = useI18n()
   const [loaded, setLoaded] = useState<{ blob: Blob; url: string }>()
 
@@ -35,7 +43,7 @@ export const Poster = memo(function Poster({ poster, type, title, className = ''
           loading="lazy"
           decoding="async"
           draggable={false}
-          className="absolute inset-0 size-full object-cover"
+          className={`absolute inset-0 size-full object-cover ${imageClassName}`}
         />
       ) : (
         <div className="absolute inset-0 grid place-items-center text-muted/50">

@@ -69,7 +69,7 @@ function parseWhole(value: string, min: number, max: number): number | undefined
 }
 
 const inputClass =
-  'h-9 w-full rounded-lg border border-line bg-sidebar px-3 text-sm text-ink placeholder:text-muted/60 focus:border-primary/60 focus:outline-none focus:ring-2 focus:ring-primary/20'
+  'h-9 w-full rounded-lg border border-line bg-sidebar px-3 text-sm text-ink transition-[border-color,box-shadow,background-color] duration-200 ease-smooth placeholder:text-muted/60 hover:border-white/15 focus:border-primary/60 focus:outline-none focus:ring-2 focus:ring-primary/20'
 
 export function MediaFormDialog({ entry, defaultType, onSave, onDelete, onClose }: MediaFormDialogProps) {
   const { m } = useI18n()
@@ -247,7 +247,7 @@ export function MediaFormDialog({ entry, defaultType, onSave, onDelete, onClose 
           <button
             type="button"
             onClick={onClose}
-            className="grid size-8 place-items-center rounded-lg text-muted hover:bg-white/[0.06] hover:text-ink"
+            className="grid size-8 place-items-center rounded-lg text-muted transition-[color,background-color,scale] duration-200 ease-smooth hover:bg-white/[0.06] hover:text-ink active:scale-95 motion-reduce:active:scale-100"
             aria-label={m.common.close}
           >
             <X className="size-4" />
@@ -261,7 +261,7 @@ export function MediaFormDialog({ entry, defaultType, onSave, onDelete, onClose 
               <button
                 type="button"
                 onClick={() => fileRef.current?.click()}
-                className="relative block w-full overflow-hidden rounded-lg border border-dashed border-line hover:border-primary/50"
+                className="relative block w-full overflow-hidden rounded-lg border border-dashed border-line transition-[border-color] duration-200 ease-smooth hover:border-primary/50"
                 aria-label={draft.poster ? m.form.poster.changeAria : m.form.poster.chooseAria}
               >
                 <Poster
@@ -269,6 +269,7 @@ export function MediaFormDialog({ entry, defaultType, onSave, onDelete, onClose 
                   type={draft.type}
                   title={draft.title || m.form.poster.untitled}
                   className="aspect-[2/3] w-full"
+                  imageClassName="scale-100 transition-[scale,filter] duration-200 ease-smooth group-hover:scale-[1.03] group-hover:brightness-105 motion-reduce:group-hover:scale-100"
                 />
                 <span className="absolute inset-x-0 bottom-0 flex items-center justify-center gap-1.5 bg-canvas/85 py-2 text-xs font-medium text-ink">
                   <ImagePlus className="size-3.5" aria-hidden />{' '}
@@ -279,7 +280,7 @@ export function MediaFormDialog({ entry, defaultType, onSave, onDelete, onClose 
                 <button
                   type="button"
                   onClick={removePoster}
-                  className="absolute right-1.5 top-1.5 grid size-6 place-items-center rounded-md border border-line bg-canvas text-muted transition-opacity hover:border-primary/40 hover:text-ink sm:opacity-0 sm:group-hover:opacity-100 sm:focus-visible:opacity-100"
+                  className="absolute right-1.5 top-1.5 grid size-6 scale-100 place-items-center rounded-md border border-line bg-canvas text-muted transition-[opacity,color,border-color,scale] duration-200 ease-smooth hover:scale-105 hover:border-primary/40 hover:text-ink active:scale-95 motion-reduce:hover:scale-100 sm:opacity-0 sm:group-hover:opacity-100 sm:focus-visible:opacity-100"
                   aria-label={m.form.poster.remove}
                   title={m.form.poster.remove}
                 >
@@ -389,12 +390,12 @@ export function MediaFormDialog({ entry, defaultType, onSave, onDelete, onClose 
               />
             </Field>
 
-            <label className="flex cursor-pointer items-center gap-2.5 text-sm text-ink">
+            <label className="group flex cursor-pointer items-center gap-2.5 text-sm text-ink">
               <input
                 type="checkbox"
                 checked={draft.favorite}
                 onChange={(e) => update('favorite', e.target.checked)}
-                className="size-4 rounded accent-[var(--color-primary)]"
+                className="size-4 scale-100 rounded accent-[var(--color-primary)] transition-[scale] duration-200 ease-smooth group-hover:scale-110 motion-reduce:group-hover:scale-100"
               />
               {m.form.fields.favorite}
             </label>
@@ -402,7 +403,7 @@ export function MediaFormDialog({ entry, defaultType, onSave, onDelete, onClose 
         </div>
 
         {error && (
-          <p role="alert" className="mx-5 mb-4 rounded-lg border border-rose-400/25 bg-rose-400/10 px-3 py-2 text-sm text-rose-200 sm:mx-6">
+          <p role="alert" className="animate-rise mx-5 mb-4 rounded-lg border border-rose-400/25 bg-rose-400/10 px-3 py-2 text-sm text-rose-200 sm:mx-6">
             {error}
           </p>
         )}

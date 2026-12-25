@@ -2,7 +2,6 @@ import { Library, Plus, SearchX } from 'lucide-react'
 import { useMemo, useState } from 'react'
 import { MediaCard } from '../components/media/MediaCard'
 import { Button } from '../components/ui/Button'
-import { Card } from '../components/ui/Card'
 import { EmptyState } from '../components/ui/EmptyState'
 import { FilterTabs } from '../components/ui/FilterTabs'
 import { useI18n, type CountNoun } from '../i18n'
@@ -64,9 +63,9 @@ export function LibraryPage({ entries, search, onAdd, onOpen }: LibraryPageProps
   )
 
   return (
-    <div className="space-y-5">
-      <div className="flex flex-col gap-3">
-        <div className="flex flex-wrap items-center justify-between gap-3">
+    <div className="space-y-6">
+      <div className="flex flex-col gap-4">
+        <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-3">
           <FilterTabs
             label={m.library.filterCategory}
             options={typeOptions}
@@ -76,9 +75,9 @@ export function LibraryPage({ entries, search, onAdd, onOpen }: LibraryPageProps
               setTypeFilter(next)
             }}
           />
-          <div className="flex items-center gap-4">
-            <p className="text-sm text-muted">
-              <span className="font-semibold tabular-nums text-ink">{visible.length}</span>{' '}
+          <div className="ml-auto flex items-center gap-3 sm:gap-4">
+            <p className="whitespace-nowrap text-sm text-muted">
+              <span className="font-display text-base font-semibold tabular-nums text-ink">{visible.length}</span>{' '}
               {m.common.noun(noun, visible.length)}
             </p>
             {addButton}
@@ -96,37 +95,31 @@ export function LibraryPage({ entries, search, onAdd, onOpen }: LibraryPageProps
       </div>
 
       {visible.length > 0 ? (
-        <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 sm:gap-4 md:grid-cols-4 xl:grid-cols-5 2xl:grid-cols-6">
+        <div className="stagger-in grid grid-cols-2 gap-4 sm:grid-cols-3 md:grid-cols-4 xl:grid-cols-5 xl:gap-5 2xl:grid-cols-6">
           {visible.map((entry) => (
             <MediaCard key={entry.id} entry={entry} onOpen={onOpen} />
           ))}
         </div>
-      ) : (
-        <Card>
-          {query ? (
-            <EmptyState
-              icon={SearchX}
-              title={m.library.noResults(query)}
-              description={
-                inSection.length === 0 ? m.library.searchEmpty(noun) : m.library.searchNoMatch(noun, status)
-              }
-            />
-          ) : inSection.length === 0 ? (
-            <EmptyState
-              icon={Library}
-              title={m.library.emptySectionTitle(noun)}
-              description={m.library.emptySectionDescription(noun)}
-              action={addButton}
-            />
-          ) : status ? (
-            <EmptyState
-              icon={Library}
-              title={m.library.emptyFilterTitle(noun, status)}
-              description={m.library.emptyFilterDescription(noun, status)}
-            />
-          ) : null}
-        </Card>
-      )}
+      ) : query ? (
+        <EmptyState
+          icon={SearchX}
+          title={m.library.noResults(query)}
+          description={inSection.length === 0 ? m.library.searchEmpty(noun) : m.library.searchNoMatch(noun, status)}
+        />
+      ) : inSection.length === 0 ? (
+        <EmptyState
+          icon={Library}
+          title={m.library.emptySectionTitle(noun)}
+          description={m.library.emptySectionDescription(noun)}
+          action={addButton}
+        />
+      ) : status ? (
+        <EmptyState
+          icon={Library}
+          title={m.library.emptyFilterTitle(noun, status)}
+          description={m.library.emptyFilterDescription(noun, status)}
+        />
+      ) : null}
     </div>
   )
 }
