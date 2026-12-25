@@ -119,25 +119,23 @@ const en = {
     storedLocally: 'Stored locally in this browser.',
   },
   dashboard: {
-    heroTitle: 'Your watchlist starts here.',
-    heroText: (empty: boolean) =>
-      `Track the movies, TV series, and anime you watch — what you've finished, what you're in the middle of, and what's next. You add each title yourself, and your library stays in this browser.${
-        empty ? ' Your library is empty for now.' : ''
-      }`,
+    welcomeTitle: 'Welcome back',
+    welcomeText: (empty: boolean): string =>
+      empty
+        ? 'Add your first movie, series, or anime to start building your watchlist.'
+        : 'Pick up where you left off and see what you added recently.',
     overviewAria: 'Library overview',
+    statsTitle: 'Library at a glance',
     stats: {
       total: { label: 'Total titles', hint: 'Across movies, series & anime' },
       completed: { label: 'Completed', hint: 'Finished from start to end' },
       watching: { label: 'Watching', hint: 'Currently in progress' },
       planned: { label: 'Planned', hint: 'Saved for later' },
     },
-    currentlyWatching: 'Currently watching',
-    watchingEmptyTitle: 'Nothing in progress',
-    watchingEmptyDescription:
-      "Titles you mark as Watching will appear here, with the episode you've reached.",
+    continueWatching: 'Continue watching',
     recentlyAdded: 'Recently added',
     libraryEmptyTitle: 'Your library is empty',
-    libraryEmptyDescription: 'The latest titles you add to your library will show up here.',
+    libraryEmptyDescription: 'Add a movie, series, or anime and it will show up here.',
     favorites: 'Favorites',
     favoritesEmptyTitle: 'No favorites yet',
     favoritesEmptyDescription: 'Mark a title as a favorite to keep it close at hand.',
@@ -383,25 +381,23 @@ const ru: Messages = {
     storedLocally: 'Хранится локально в этом браузере.',
   },
   dashboard: {
-    heroTitle: 'Ваш список просмотра начинается здесь.',
-    heroText: (empty: boolean) =>
-      `Отслеживайте фильмы, сериалы и аниме, которые смотрите: что уже пройдено, что сейчас в процессе и что дальше. Вы добавляете каждый тайтл сами, а библиотека хранится в этом браузере.${
-        empty ? ' Пока ваша библиотека пуста.' : ''
-      }`,
+    welcomeTitle: 'С возвращением',
+    welcomeText: (empty: boolean) =>
+      empty
+        ? 'Добавьте первый фильм, сериал или аниме, чтобы начать собирать свой список просмотра.'
+        : 'Продолжайте с того места, где остановились, и посмотрите, что вы добавили недавно.',
     overviewAria: 'Обзор библиотеки',
+    statsTitle: 'Библиотека в цифрах',
     stats: {
       total: { label: 'Всего тайтлов', hint: 'Фильмы, сериалы и аниме' },
       completed: { label: 'Завершено', hint: 'Пройдено от начала до конца' },
       watching: { label: 'Смотрю', hint: 'Сейчас в процессе' },
       planned: { label: 'Запланировано', hint: 'Отложено на потом' },
     },
-    currentlyWatching: 'Сейчас смотрю',
-    watchingEmptyTitle: 'Ничего не смотрится',
-    watchingEmptyDescription:
-      'Тайтлы со статусом «Смотрю» появятся здесь вместе с серией, на которой вы остановились.',
+    continueWatching: 'Продолжить просмотр',
     recentlyAdded: 'Недавно добавленные',
     libraryEmptyTitle: 'Ваша библиотека пуста',
-    libraryEmptyDescription: 'Последние добавленные тайтлы появятся здесь.',
+    libraryEmptyDescription: 'Добавьте фильм, сериал или аниме — и они появятся здесь.',
     favorites: 'Избранное',
     favoritesEmptyTitle: 'Пока нет избранного',
     favoritesEmptyDescription: 'Отметьте тайтл как избранный, чтобы он всегда был под рукой.',
