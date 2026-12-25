@@ -269,7 +269,7 @@ export function MediaFormDialog({ entry, defaultType, onSave, onDelete, onClose 
                   type={draft.type}
                   title={draft.title || m.form.poster.untitled}
                   className="aspect-[2/3] w-full"
-                  imageClassName="scale-100 transition-[scale,filter] duration-300 ease-smooth group-hover:scale-[1.03] group-hover:brightness-105 motion-reduce:group-hover:scale-100"
+                  imageClassName="scale-100 transition-[scale,filter] duration-200 ease-smooth group-hover:scale-[1.03] group-hover:brightness-105 motion-reduce:group-hover:scale-100"
                 />
                 <span className="absolute inset-x-0 bottom-0 flex items-center justify-center gap-1.5 bg-canvas/85 py-2 text-xs font-medium text-ink">
                   <ImagePlus className="size-3.5" aria-hidden />{' '}
