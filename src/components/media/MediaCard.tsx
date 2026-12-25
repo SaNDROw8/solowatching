@@ -23,7 +23,7 @@ export const MediaCard = memo(function MediaCard({ entry, onOpen }: MediaCardPro
       type="button"
       onClick={() => onOpen(entry)}
       aria-label={m.common.editAria(entry.title)}
-      className="group flex flex-col overflow-hidden rounded-xl border border-line bg-card text-left transition-colors hover:border-primary/40"
+      className="group flex flex-col overflow-hidden rounded-xl border border-line bg-card text-left transition-colors hover:border-primary/60"
     >
       <div className="relative">
         <Poster
@@ -48,7 +48,9 @@ export const MediaCard = memo(function MediaCard({ entry, onOpen }: MediaCardPro
         )}
       </div>
       <div className="flex flex-1 flex-col gap-1 p-3">
-        <h3 className="line-clamp-2 text-sm font-medium leading-snug text-ink">{entry.title}</h3>
+        <h3 className="line-clamp-2 text-sm font-medium leading-snug text-ink transition-colors group-hover:text-primary">
+          {entry.title}
+        </h3>
         <p className="flex flex-wrap items-center gap-x-1.5 text-xs text-muted">
           <span>{m.types[entry.type]}</span>
           {entry.year !== undefined && <span>· {entry.year}</span>}
