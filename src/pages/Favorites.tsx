@@ -28,7 +28,7 @@ export function Favorites({ entries, onOpen }: FavoritesProps) {
   }
 
   return (
-    <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 sm:gap-4 md:grid-cols-4 xl:grid-cols-5 2xl:grid-cols-6">
+    <div className="stagger-in grid grid-cols-2 gap-3 sm:grid-cols-3 sm:gap-4 md:grid-cols-4 xl:grid-cols-5 2xl:grid-cols-6">
       {favorites.map((entry) => (
         <MediaCard key={entry.id} entry={entry} onOpen={onOpen} />
       ))}

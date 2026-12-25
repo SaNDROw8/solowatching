@@ -20,7 +20,7 @@ const RECENT_LIMIT = 5
 const WATCHING_LIMIT = 6
 const FAVORITES_LIMIT = 5
 // Poster cards keep a consistent 2:3 shape; 2 → 3 → 4 → 5 columns fill one row on wide screens
-const POSTER_GRID = 'grid grid-cols-2 gap-4 sm:grid-cols-3 sm:gap-4 lg:grid-cols-4 lg:gap-5 xl:grid-cols-5'
+const POSTER_GRID = 'stagger-in grid grid-cols-2 gap-4 sm:grid-cols-3 sm:gap-4 lg:grid-cols-4 lg:gap-5 xl:grid-cols-5'
 
 /** Compact progress card for the Continue watching section */
 function ContinueCard({ entry, onOpen }: { entry: MediaEntry; onOpen: (entry: MediaEntry) => void }) {
@@ -36,18 +36,19 @@ function ContinueCard({ entry, onOpen }: { entry: MediaEntry; onOpen: (entry: Me
       type="button"
       onClick={() => onOpen(entry)}
       aria-label={m.common.editAria(entry.title)}
-      className="group flex w-full items-center gap-3.5 rounded-xl bg-card p-3 text-left transition-colors hover:bg-primary/[0.06] sm:gap-4 sm:p-4"
+      className="group relative flex w-full translate-y-0 scale-100 items-center gap-3.5 rounded-xl border border-transparent bg-card p-3 text-left transition-[translate,scale,border-color,box-shadow,background-color] duration-300 ease-smooth hover:z-10 hover:-translate-y-0.5 hover:scale-[1.01] hover:border-primary/45 hover:bg-primary/[0.06] hover:shadow-[0_12px_28px_-14px_rgba(157,155,245,0.5)] focus-visible:z-10 focus-visible:-translate-y-0.5 focus-visible:scale-[1.01] focus-visible:border-primary/45 focus-visible:shadow-[0_12px_28px_-14px_rgba(157,155,245,0.5)] motion-reduce:hover:translate-y-0 motion-reduce:hover:scale-100 motion-reduce:focus-visible:translate-y-0 motion-reduce:focus-visible:scale-100 sm:gap-4 sm:p-4"
     >
       <Poster
         poster={entry.poster}
         type={entry.type}
         title={entry.title}
-        className="h-20 w-14 shrink-0 rounded-lg border border-line transition-colors group-hover:border-primary/40"
+        className="h-20 w-14 shrink-0 rounded-lg border border-line transition-[border-color] duration-200 ease-smooth group-hover:border-primary/40"
         iconClassName="size-5"
+        imageClassName="scale-100 transition-[scale,filter] duration-300 ease-smooth group-hover:scale-[1.05] group-hover:brightness-105 motion-reduce:group-hover:scale-100"
       />
       <div className="min-w-0 flex-1 space-y-2">
         <div className="min-w-0">
-          <p className="truncate text-sm font-medium text-ink transition-colors group-hover:text-primary">
+          <p className="truncate text-sm font-medium text-ink transition-colors duration-200 ease-smooth group-hover:text-primary">
             {entry.title}
           </p>
           <p className="mt-0.5 truncate text-xs text-muted">
@@ -116,10 +117,13 @@ export function Dashboard({ entries, onNavigate, onAdd, onOpen }: DashboardProps
       <AppLink
         to={to}
         onNavigate={onNavigate}
-        className="inline-flex items-center gap-0.5 rounded-lg px-2 py-1 text-xs font-medium text-muted transition-colors hover:bg-primary/10 hover:text-primary"
+        className="group inline-flex items-center gap-0.5 rounded-lg px-2 py-1 text-xs font-medium text-muted transition-[color,background-color,scale] duration-200 ease-smooth hover:bg-primary/10 hover:text-primary active:scale-[0.97] motion-reduce:active:scale-100"
       >
         {m.common.viewAll}
-        <ChevronRight className="size-3.5" aria-hidden />
+        <ChevronRight
+          className="size-3.5 transition-[translate] duration-200 ease-smooth group-hover:translate-x-0.5 motion-reduce:group-hover:translate-x-0"
+          aria-hidden
+        />
       </AppLink>
     </div>
   )
@@ -158,7 +162,7 @@ export function Dashboard({ entries, onNavigate, onAdd, onOpen }: DashboardProps
       {watching.length > 0 && (
         <section aria-label={m.dashboard.continueWatching} className="space-y-5">
           {sectionHeader(m.dashboard.continueWatching, '/library#watching')}
-          <div className="grid grid-cols-1 gap-3 md:grid-cols-3 md:gap-4">
+          <div className="stagger-in grid grid-cols-1 gap-3 md:grid-cols-3 md:gap-4">
             {watching.map((entry) => (
               <ContinueCard key={entry.id} entry={entry} onOpen={onOpen} />
             ))}
@@ -186,7 +190,7 @@ export function Dashboard({ entries, onNavigate, onAdd, onOpen }: DashboardProps
 
       <section aria-label={m.dashboard.overviewAria} className="border-t border-line pt-7">
         {sectionHeading(m.dashboard.statsTitle)}
-        <div className="-mx-3 mt-4 grid grid-cols-2 gap-1 md:grid-cols-4 md:gap-2">
+        <div className="stagger-in -mx-3 mt-4 grid grid-cols-2 gap-1 md:grid-cols-4 md:gap-2">
           {stats.map((stat) => (
             <StatCard key={stat.label} {...stat} onNavigate={onNavigate} />
           ))}

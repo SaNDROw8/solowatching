@@ -95,7 +95,7 @@ export function LibraryPage({ entries, search, onAdd, onOpen }: LibraryPageProps
       </div>
 
       {visible.length > 0 ? (
-        <div className="grid grid-cols-2 gap-4 sm:grid-cols-3 md:grid-cols-4 xl:grid-cols-5 xl:gap-5 2xl:grid-cols-6">
+        <div className="stagger-in grid grid-cols-2 gap-4 sm:grid-cols-3 md:grid-cols-4 xl:grid-cols-5 xl:gap-5 2xl:grid-cols-6">
           {visible.map((entry) => (
             <MediaCard key={entry.id} entry={entry} onOpen={onOpen} />
           ))}

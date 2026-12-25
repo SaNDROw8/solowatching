@@ -12,18 +12,67 @@
   --font-sans: "Segoe UI Variable Text", "Segoe UI Variable", "Segoe UI", "Inter", system-ui, -apple-system, sans-serif;
   --font-display: "Segoe UI Variable Display", "Segoe UI Variable", "Segoe UI", "Inter", system-ui, -apple-system, sans-serif;
 
-  /* Subtle page transition between sections (opacity + transform only) */
-  --animate-page: page-enter 180ms ease-out;
+  /* Shared motion language: one easing curve, two tempo groups (fast controls, gentle content) */
+  --ease-smooth: cubic-bezier(0.22, 1, 0.36, 1);
+  --default-transition-duration: 200ms;
+  --default-transition-timing-function: var(--ease-smooth);
 
-  @keyframes page-enter {
-    from {
-      opacity: 0;
-      transform: translateY(4px);
-    }
-    to {
-      opacity: 1;
-      transform: translateY(0);
-    }
+  /* Subtle page transition between sections (opacity + transform only) */
+  --animate-page: page-enter 240ms var(--ease-smooth) backwards;
+  /* Gentle content entrance for empty states and messages */
+  --animate-rise: rise-in 260ms var(--ease-smooth) backwards;
+}
+
+@keyframes page-enter {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes rise-in {
+  from {
+    opacity: 0;
+    transform: translateY(4px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes content-enter {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes dialog-enter {
+  from {
+    opacity: 0;
+    transform: translateY(8px) scale(0.97);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@keyframes backdrop-enter {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
   }
 }
 
@@ -49,11 +98,93 @@
     scrollbar-width: thin;
     scrollbar-color: var(--color-line) transparent;
   }
+
+  /* Native modal dialogs fade and scale into place */
+  dialog[open] {
+    animation: dialog-enter 220ms var(--ease-smooth) backwards;
+  }
+
+  dialog[open]::backdrop {
+    animation: backdrop-enter 200ms ease-out backwards;
+  }
+}
+
+@layer utilities {
+  /* Gentle staggered entrance for grids of cards (opacity + transform only) */
+  .stagger-in > * {
+    animation: content-enter 300ms var(--ease-smooth) backwards;
+  }
+
+  .stagger-in > *:nth-child(2) {
+    animation-delay: 30ms;
+  }
+
+  .stagger-in > *:nth-child(3) {
+    animation-delay: 60ms;
+  }
+
+  .stagger-in > *:nth-child(4) {
+    animation-delay: 90ms;
+  }
+
+  .stagger-in > *:nth-child(5) {
+    animation-delay: 120ms;
+  }
+
+  .stagger-in > *:nth-child(6) {
+    animation-delay: 150ms;
+  }
+
+  .stagger-in > *:nth-child(7) {
+    animation-delay: 180ms;
+  }
+
+  .stagger-in > *:nth-child(8) {
+    animation-delay: 210ms;
+  }
+
+  .stagger-in > *:nth-child(9) {
+    animation-delay: 240ms;
+  }
+
+  .stagger-in > *:nth-child(n + 10) {
+    animation-delay: 270ms;
+  }
+
+  /*
+   * Extra card details stay visible on touch devices and reveal with a soft
+   * rise on hover-capable devices. Space is always reserved, so no layout shift.
+   */
+  .reveal-on-hover {
+    opacity: 1;
+    translate: 0 0;
+    transition:
+      opacity 300ms var(--ease-smooth),
+      translate 300ms var(--ease-smooth);
+  }
+
+  @media (hover: hover) {
+    .reveal-on-hover {
+      opacity: 0;
+      translate: 0 4px;
+    }
+
+    .group:hover .reveal-on-hover,
+    .group:focus-visible .reveal-on-hover {
+      opacity: 1;
+      translate: 0 0;
+    }
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  *, *::before, *::after {
+  *, *::before, *::after, *::backdrop {
     transition-duration: 0ms !important;
     animation-duration: 0ms !important;
+    animation-delay: 0ms !important;
+  }
+
+  .reveal-on-hover {
+    translate: 0 0 !important;
   }
 }
