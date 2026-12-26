@@ -1,33 +1,38 @@
 # SoloWatching
 
-SoloWatching is a personal media tracker for movies, TV series, and anime. It is **not** a streaming platform: nothing can be watched in the app. It helps you organize what you've watched, are watching, or plan to watch.
+**SoloWatching** is a private, client-only tracker for movies, TV series, and anime. It is **not** a streaming service — it keeps your watchlist, progress, ratings, and notes in one place.
 
-Every title is entered by hand through a form: title, category (Movie, TV Series, Anime), status (Planned, Watching, Completed, On Hold, Dropped), and optionally year, episode progress, rating, notes, a favorite flag, and a poster picked from a file on your computer. While adding a title, the form also looks up a poster automatically after you pause typing, using free keyless sources (Shikimori and MyAnimeList via Jikan for anime, TVMaze and Wikipedia for series, Wikipedia for movies, with Wikipedia also as a fallback for anime). The image is downloaded into IndexedDB, and a manually picked or removed poster overrides the automatic lookup. Everything is stored in the browser's IndexedDB, so it stays after closing the browser, and the app asks the browser for persistent storage so your library is not cleared automatically to free up space. The Settings page shows the current protection status and lets you download a JSON backup of your library, including posters, or import a backup to restore it. Nothing is sent to a server, and the app uses no external catalogs or metadata services beyond that poster lookup.
+[**Open the live app →**](https://sandrowait.github.io/solowatching-webapp/)
 
-The interface is available in **English** and **Russian**. Switch languages using the prominent toggle at the bottom of the sidebar (or Settings → Appearance → Language); the choice is remembered in this browser. On first visit, the app follows the browser language.
+## Key features
 
-## Tech stack
-
-- **React 19** + **TypeScript**
-- **Vite** for dev server and builds
-- **Tailwind CSS v4** (via `@tailwindcss/vite`), with theme colors defined in `src/index.css`
-- **Lucide** icons (`lucide-react`)
-
-There's no router library, no global state library, and no backend. The library is stored in IndexedDB through a small wrapper (`src/lib/mediaDb.ts`). Automatic poster lookup lives in `src/lib/posterSearch.ts`, backup export/import lives in `src/lib/backup.ts`, and the English/Russian translations with a small React context live in `src/i18n.tsx`. Navigation uses a small History API hook (`src/hooks/useRoute.ts`).
-
-## Getting started
-
-```bash
-npm install
-npm run dev      # start the dev server
-npm run build    # type-check and build to dist/
-npm run preview  # preview the production build
-```
+- **All-in-one tracker** — movies, TV series, and anime with statuses (Planned, Watching, Completed, On Hold, Dropped), year, episode progress, 1–10 rating, notes, favorites, and posters.
+- **Automatic poster lookup** — finds posters while you type using free keyless sources (Shikimori, MyAnimeList via Jikan, TVMaze, Wikipedia); you can also upload a local image or remove it.
+- **Dashboard & progress** — recently added titles, continue-watching cards with episode progress, favorites, and quick library stats.
+- **Library tools** — filter by category and status, search by title, and use deep links such as `/library#watching`.
+- **Private & local-first** — everything is stored in the browser's IndexedDB with persistent storage; no account, backend, or cloud, and nothing is uploaded.
+- **Backup & restore** — download the whole library, including posters, as a JSON backup and import it later.
+- **English & Russian** — switch languages in the sidebar or Settings; the app remembers your choice.
+- **Fast, polished UI** — responsive poster-first dark theme, smooth motion, and reduced-motion support.
 
 ## Pages
 
-Dashboard, Library, Favorites, Statistics, Settings. Each one has its own URL (`/`, `/library`, `/favorites`, `/statistics`, `/settings`). All titles live on the single Library page, where they can be filtered by category (Movies, TV Series, Anime), status, and title search.
+Dashboard (`/`), Library (`/library`), Favorites (`/favorites`), Statistics (`/statistics`), and Settings (`/settings`).
 
-## What's next
+## Tech stack
 
-- Charts on the Statistics page
+React 19 · TypeScript · Vite · Tailwind CSS v4 · Lucide icons. Client-only: no backend, router library, or global state library.
+
+## Run locally
+
+```bash
+npm install
+npm run dev      # http://localhost:5173/
+npm run build    # type-check and build to dist/
+npm run preview  # preview the production build
+npm run deploy   # publish dist/ to the gh-pages branch
+```
+
+## Deployment
+
+The live site is hosted on GitHub Pages at **https://sandrowait.github.io/solowatching-webapp/**, published from the `gh-pages` branch. Production builds use the `/solowatching-webapp/` base path and include a `404.html` fallback, so deep links work on refresh. See `PROJECT_CONTEXT.md` for architecture and deployment notes.
