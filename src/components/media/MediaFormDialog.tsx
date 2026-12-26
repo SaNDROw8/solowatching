@@ -16,6 +16,8 @@ import { Poster } from './Poster'
 const MAX_POSTER_BYTES = 10 * 1024 * 1024
 const MAX_YEAR = new Date().getFullYear() + 10
 const POSTER_LOOKUP_DELAY_MS = 600
+/** Matches the dialog-exit / backdrop-exit CSS fade-out duration */
+const DIALOG_EXIT_MS = 180
 
 type PosterLookup =
   | { status: 'idle' | 'searching' | 'empty' | 'error' }
@@ -81,6 +83,9 @@ export function MediaFormDialog({ entry, defaultType, onSave, onDelete, onClose 
   const [busy, setBusy] = useState(false)
   const [manualPoster, setManualPoster] = useState(false)
   const [lookup, setLookup] = useState<PosterLookup>({ status: 'idle' })
+  const [closing, setClosing] = useState(false)
+  const closingRef = useRef(false)
+  const closeTimerRef = useRef<number | undefined>(undefined)
   const titleId = useId()
   const isNew = entry === undefined
   const trimmedTitle = draft.title.trim()
@@ -89,6 +94,22 @@ export function MediaFormDialog({ entry, defaultType, onSave, onDelete, onClose 
     const dialog = dialogRef.current
     if (dialog && !dialog.open) dialog.showModal()
   }, [])
+
+  // Cancel the fade-out timer if the dialog unmounts early
+  useEffect(
+    () => () => {
+      if (closeTimerRef.current !== undefined) window.clearTimeout(closeTimerRef.current)
+    },
+    [],
+  )
+
+  // Fade the dialog out before asking the app to unmount it
+  const requestClose = () => {
+    if (closingRef.current) return
+    closingRef.current = true
+    setClosing(true)
+    closeTimerRef.current = window.setTimeout(onClose, DIALOG_EXIT_MS + 10)
+  }
 
   // While adding a new title, look up a poster from free sources after the user pauses typing.
   useEffect(() => {
@@ -213,7 +234,7 @@ export function MediaFormDialog({ entry, defaultType, onSave, onDelete, onClose 
     setError(undefined)
     try {
       await onSave(saved)
-      onClose()
+      requestClose()
     } catch {
       setError(m.form.errors.saveFailed)
       setBusy(false)
@@ -225,7 +246,7 @@ export function MediaFormDialog({ entry, defaultType, onSave, onDelete, onClose 
     setBusy(true)
     try {
       await onDelete(entry.id)
-      onClose()
+      requestClose()
     } catch {
       setError(m.form.errors.deleteFailed)
       setBusy(false)
@@ -236,6 +257,11 @@ export function MediaFormDialog({ entry, defaultType, onSave, onDelete, onClose 
     <dialog
       ref={dialogRef}
       onClose={onClose}
+      onCancel={(e) => {
+        e.preventDefault()
+        requestClose()
+      }}
+      data-closing={closing ? 'true' : undefined}
       aria-labelledby={titleId}
       className="m-auto max-h-[92vh] w-[calc(100%-2rem)] max-w-2xl overflow-y-auto rounded-xl border border-line bg-card p-0 text-ink shadow-xl backdrop:bg-black/60"
     >
@@ -246,7 +272,7 @@ export function MediaFormDialog({ entry, defaultType, onSave, onDelete, onClose 
           </h2>
           <button
             type="button"
-            onClick={onClose}
+            onClick={requestClose}
             className="grid size-8 place-items-center rounded-lg text-muted transition-[color,background-color,scale] duration-200 ease-smooth hover:bg-white/[0.06] hover:text-ink active:scale-95 motion-reduce:active:scale-100"
             aria-label={m.common.close}
           >
@@ -417,7 +443,7 @@ export function MediaFormDialog({ entry, defaultType, onSave, onDelete, onClose 
             <span />
           )}
           <div className="flex gap-2">
-            <Button variant="ghost" onClick={onClose} disabled={busy}>
+            <Button variant="ghost" onClick={requestClose} disabled={busy}>
               {m.common.cancel}
             </Button>
             <Button type="submit" disabled={busy}>

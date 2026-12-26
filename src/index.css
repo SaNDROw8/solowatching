@@ -76,12 +76,30 @@
   }
 }
 
+@keyframes dialog-exit {
+  from {
+    opacity: 1;
+  }
+  to {
+    opacity: 0;
+  }
+}
+
 @keyframes backdrop-enter {
   from {
     opacity: 0;
   }
   to {
     opacity: 1;
+  }
+}
+
+@keyframes backdrop-exit {
+  from {
+    opacity: 1;
+  }
+  to {
+    opacity: 0;
   }
 }
 
@@ -108,13 +126,22 @@
     scrollbar-color: var(--color-line) transparent;
   }
 
-  /* Native modal dialogs gently fade into place */
+  /* Native modal dialogs gently fade in, and fade out again when closed */
   dialog[open] {
     animation: dialog-enter 240ms var(--ease-smooth) backwards;
   }
 
   dialog[open]::backdrop {
     animation: backdrop-enter 220ms var(--ease-smooth) backwards;
+  }
+
+  dialog[open][data-closing='true'] {
+    pointer-events: none;
+    animation: dialog-exit 180ms var(--ease-smooth) forwards;
+  }
+
+  dialog[open][data-closing='true']::backdrop {
+    animation: backdrop-exit 180ms var(--ease-smooth) forwards;
   }
 }
 
@@ -129,9 +156,9 @@
     transition:
       translate 200ms var(--ease-smooth),
       scale 200ms var(--ease-smooth),
-      border-color 120ms var(--ease-smooth),
-      box-shadow 150ms var(--ease-smooth),
-      background-color 140ms var(--ease-smooth);
+      border-color 220ms var(--ease-glow) 30ms,
+      box-shadow 340ms var(--ease-glow) 40ms,
+      background-color 220ms var(--ease-smooth);
   }
 
   .card-motion:hover,
@@ -192,7 +219,7 @@
   .animate-page,
   .animate-rise,
   .stagger-in > *,
-  dialog[open] {
+  dialog[open]:not([data-closing='true']) {
     animation-name: fade-in !important;
   }
 }
