@@ -72,7 +72,7 @@ export const Sidebar = memo(function Sidebar({ activeId, open, onClose, onNaviga
       />
 
       <aside
-        className={`fixed inset-y-0 left-0 z-40 flex w-60 flex-col border-r border-line bg-sidebar transition-transform duration-200 ease-smooth lg:translate-x-0 ${
+        className={`fixed inset-y-0 left-0 z-40 flex w-60 flex-col border-r border-line bg-sidebar transition-transform duration-200 ease-smooth motion-reduce:transition-none lg:translate-x-0 ${
           open ? 'translate-x-0' : '-translate-x-full'
         }`}
       >
