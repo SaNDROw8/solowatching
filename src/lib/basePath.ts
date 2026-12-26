@@ -1,4 +1,4 @@
-/** Deployment base path without a trailing slash, e.g. "" locally or "/solowatching-webapp" on GitHub Pages. */
+/** Deployment base path without a trailing slash, e.g. "" locally or "/solowatching" on GitHub Pages. */
 const BASE_PATH = import.meta.env.BASE_URL.replace(/\/$/, '')
 
 /** Convert a browser pathname under the deployment base into an app-relative pathname. */

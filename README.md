@@ -4,7 +4,7 @@
 
 It is not a streaming service: you cannot watch anything inside the app.
 
-[**Open SoloWatching →**](https://sandrowait.github.io/solowatching-webapp/)
+[**Open SoloWatching →**](https://sandrow8.github.io/solowatching/)
 
 ## What you can do
 
@@ -20,5 +20,5 @@ It is not a streaming service: you cannot watch anything inside the app.
 
 ## Good to know
 
-- No installation is needed — just open [SoloWatching](https://sandrowait.github.io/solowatching-webapp/) in a modern browser on your computer or phone.
+- No installation is needed — just open [SoloWatching](https://sandrow8.github.io/solowatching/) in a modern browser on your computer or phone.
 - Your library lives on your device, so clearing your browser data can remove it. If you want to be safe, download a backup from Settings from time to time.

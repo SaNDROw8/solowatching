@@ -5,7 +5,7 @@ import react from '@vitejs/plugin-react'
 import tailwindcss from '@tailwindcss/vite'
 
 /** GitHub Pages project site URL base; dev stays at the root. */
-const PAGES_BASE = '/solowatching-webapp/'
+const PAGES_BASE = '/solowatching/'
 
 export default defineConfig(({ command, isPreview }) => ({
   base: command === 'build' || isPreview ? PAGES_BASE : '/',
@@ -14,7 +14,7 @@ export default defineConfig(({ command, isPreview }) => ({
     tailwindcss(),
     {
       // GitHub Pages has no SPA fallback: serving index.html as 404.html lets
-      // deep links like /solowatching-webapp/library boot the app correctly.
+      // deep links like /solowatching/library boot the app correctly.
       name: 'github-pages-404-fallback',
       apply: 'build',
       closeBundle() {
