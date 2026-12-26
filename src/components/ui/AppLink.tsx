@@ -1,4 +1,5 @@
 import type { AnchorHTMLAttributes } from 'react'
+import { withBase } from '../../lib/basePath'
 
 interface AppLinkProps extends AnchorHTMLAttributes<HTMLAnchorElement> {
   /** In-app path, e.g. "/library#watching" */
@@ -13,7 +14,7 @@ interface AppLinkProps extends AnchorHTMLAttributes<HTMLAnchorElement> {
 export function AppLink({ to, onNavigate, onClick, ...props }: AppLinkProps) {
   return (
     <a
-      href={to}
+      href={withBase(to)}
       onClick={(e) => {
         onClick?.(e)
         if (e.defaultPrevented || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0) return
