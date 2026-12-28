@@ -11,6 +11,7 @@ import { findNavItem, type NavItem } from './navigation'
 const Dashboard = lazy(() => import('./pages/Dashboard').then((m) => ({ default: m.Dashboard })))
 const LibraryPage = lazy(() => import('./pages/LibraryPage').then((m) => ({ default: m.LibraryPage })))
 const Favorites = lazy(() => import('./pages/Favorites').then((m) => ({ default: m.Favorites })))
+const Reading = lazy(() => import('./pages/Reading').then((m) => ({ default: m.Reading })))
 const Statistics = lazy(() => import('./pages/Statistics').then((m) => ({ default: m.Statistics })))
 const Settings = lazy(() => import('./pages/Settings').then((m) => ({ default: m.Settings })))
 const MediaFormDialog = lazy(() =>
@@ -47,8 +48,10 @@ function renderPage(page: NavItem, { entries, search, hash, navigate, openAdd, o
       )
     case 'favorites':
       return <Favorites entries={entries} onOpen={openEdit} />
+    case 'reading':
+      return <Reading />
     case 'statistics':
-      return <Statistics total={entries.length} />
+      return <Statistics />
     case 'settings':
       return <Settings entries={entries} onRestore={restore} />
   }

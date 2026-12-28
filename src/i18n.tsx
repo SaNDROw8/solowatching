@@ -83,6 +83,7 @@ const en = {
     dashboard: { label: 'Dashboard', description: 'An overview of everything you watch.' },
     library: { label: 'Library', description: 'Every title you track, in one place.' },
     favorites: { label: 'Favorites', description: 'The titles you love most.' },
+    reading: { label: 'Reading', description: 'Books and manga you read.' },
     statistics: { label: 'Statistics', description: 'Insights into your watching habits.' },
     settings: { label: 'Settings', description: 'Preferences for your SoloWatching app.' },
   },
@@ -164,30 +165,15 @@ const en = {
     emptyDescription:
       'Titles you mark as favorites — movies, series, or anime — will be collected here. Open a title and tick “Mark as favorite”.',
   },
+  reading: {
+    inDevelopmentTitle: 'In development',
+    inDevelopmentDescription:
+      'Books and manga tracking is still being built. It will appear here in a future update.',
+  },
   statistics: {
-    summary: (empty: boolean): string =>
-      empty
-        ? 'Statistics are generated from your own library. Your library is currently empty, so there is nothing to measure yet.'
-        : 'Statistics are generated from your own library. Charts for the titles you track are not available yet.',
-    noData: 'No data yet',
-    panels: {
-      activity: {
-        title: 'Watch activity',
-        text: 'A timeline of what you watch each month will appear here.',
-      },
-      byType: {
-        title: 'By media type',
-        text: 'See how your library splits across movies, TV series, and anime.',
-      },
-      time: {
-        title: 'Time spent',
-        text: 'Total watch time is calculated from the titles you complete.',
-      },
-      milestones: {
-        title: 'Milestones',
-        text: 'Completion streaks and milestones unlock as your library grows.',
-      },
-    },
+    inDevelopmentTitle: 'In development',
+    inDevelopmentDescription:
+      'Statistics are still being built. Charts and insights about your library will appear here in a future update.',
   },
   settings: {
     appearance: 'Appearance',
@@ -345,6 +331,7 @@ const ru: Messages = {
     dashboard: { label: 'Обзор', description: 'Кратко о всём, что вы смотрите.' },
     library: { label: 'Библиотека', description: 'Все ваши тайтлы в одном месте.' },
     favorites: { label: 'Избранное', description: 'Тайтлы, которые вы любите больше всего.' },
+    reading: { label: 'Чтение', description: 'Книги и манга, которые вы читаете.' },
     statistics: { label: 'Статистика', description: 'Аналитика ваших просмотров.' },
     settings: { label: 'Настройки', description: 'Параметры приложения SoloWatching.' },
   },
@@ -425,30 +412,15 @@ const ru: Messages = {
     emptyDescription:
       'Тайтлы, которые вы отметите как избранные — фильмы, сериалы или аниме — появятся здесь. Откройте тайтл и установите флажок «В избранное».',
   },
+  reading: {
+    inDevelopmentTitle: 'В разработке',
+    inDevelopmentDescription:
+      'Раздел книг и манги пока в разработке. Он появится здесь в одном из следующих обновлений.',
+  },
   statistics: {
-    summary: (empty: boolean) =>
-      empty
-        ? 'Статистика строится по вашей библиотеке. Сейчас она пуста, поэтому измерять нечего.'
-        : 'Статистика строится по вашей библиотеке. Графики для ваших тайтлов пока недоступны.',
-    noData: 'Пока нет данных',
-    panels: {
-      activity: {
-        title: 'Активность просмотров',
-        text: 'Здесь появится хронология того, что вы смотрите по месяцам.',
-      },
-      byType: {
-        title: 'По типам',
-        text: 'Посмотрите, как ваша библиотека делится на фильмы, сериалы и аниме.',
-      },
-      time: {
-        title: 'Затраченное время',
-        text: 'Общее время просмотра рассчитывается по завершённым тайтлам.',
-      },
-      milestones: {
-        title: 'Достижения',
-        text: 'Серии завершений и важные отметки открываются по мере роста библиотеки.',
-      },
-    },
+    inDevelopmentTitle: 'В разработке',
+    inDevelopmentDescription:
+      'Статистика пока в разработке. Графики и аналитика вашей библиотеки появятся здесь в одном из следующих обновлений.',
   },
   settings: {
     appearance: 'Оформление',
