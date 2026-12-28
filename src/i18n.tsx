@@ -83,6 +83,7 @@ const en = {
     dashboard: { label: 'Dashboard', description: 'An overview of everything you watch.' },
     library: { label: 'Library', description: 'Every title you track, in one place.' },
     favorites: { label: 'Favorites', description: 'The titles you love most.' },
+    reading: { label: 'Reading', description: 'Books and manga you read.' },
     statistics: { label: 'Statistics', description: 'Insights into your watching habits.' },
     settings: { label: 'Settings', description: 'Preferences for your SoloWatching app.' },
   },
@@ -144,6 +145,15 @@ const en = {
     typeLabels: { movie: 'Movies', series: 'TV Series', anime: 'Anime' },
     filterCategory: 'Filter by category',
     filterStatus: 'Filter by status',
+    viewLabel: 'Library view',
+    viewGrid: 'Posters',
+    viewList: 'List',
+    columns: {
+      title: 'Title',
+      progress: 'Progress',
+      status: 'Status',
+      rating: 'Rating',
+    },
     noResults: (query: string) => `No results for “${query}”`,
     searchEmpty: (noun: CountNoun) =>
       `You haven't added any ${EN_NOUNS[noun][1]} yet, so there's nothing to search.`,
@@ -164,33 +174,20 @@ const en = {
     emptyDescription:
       'Titles you mark as favorites — movies, series, or anime — will be collected here. Open a title and tick “Mark as favorite”.',
   },
+  reading: {
+    inDevelopmentTitle: 'In development',
+    inDevelopmentDescription:
+      'Books and manga tracking is still being built. It will appear here in a future update.',
+  },
   statistics: {
-    summary: (empty: boolean): string =>
-      empty
-        ? 'Statistics are generated from your own library. Your library is currently empty, so there is nothing to measure yet.'
-        : 'Statistics are generated from your own library. Charts for the titles you track are not available yet.',
-    noData: 'No data yet',
-    panels: {
-      activity: {
-        title: 'Watch activity',
-        text: 'A timeline of what you watch each month will appear here.',
-      },
-      byType: {
-        title: 'By media type',
-        text: 'See how your library splits across movies, TV series, and anime.',
-      },
-      time: {
-        title: 'Time spent',
-        text: 'Total watch time is calculated from the titles you complete.',
-      },
-      milestones: {
-        title: 'Milestones',
-        text: 'Completion streaks and milestones unlock as your library grows.',
-      },
-    },
+    inDevelopmentTitle: 'In development',
+    inDevelopmentDescription:
+      'Statistics are still being built. Charts and insights about your library will appear here in a future update.',
   },
   settings: {
+    categoriesLabel: 'Settings categories',
     appearance: 'Appearance',
+    library: 'Library',
     language: {
       label: 'Language',
       description: 'Language used across the SoloWatching interface.',
@@ -267,16 +264,62 @@ const en = {
         unreadablePoster: 'Could not read the poster image.',
       },
     },
+    shikimori: {
+      label: 'Import from Shikimori',
+      description:
+        'Import your anime list by Shikimori nickname or profile link. New titles are added, earlier imports are updated, and your movies, TV series, favorites and notes stay as they are.',
+      placeholder: 'Nickname or profile link',
+      inputLabel: 'Shikimori nickname or profile link',
+      import: 'Import',
+      importing: 'Importing…',
+      loadingList: 'Loading your Shikimori list…',
+      loadingPosters: (done: number, total: number) => `Loading posters (${done} of ${total})…`,
+      imported: (total: number, added: number, updated: number, skipped: number) =>
+        `Imported ${enCount('anime', total)}: ${added} added, ${updated} updated${
+          skipped > 0 ? `, ${skipped} already in your library` : ''
+        }.`,
+      errors: {
+        invalidProfile: 'Enter a Shikimori nickname or a link to your profile.',
+        notFound: 'Shikimori profile not found. Check the nickname or link.',
+        empty: 'There are no anime in this Shikimori profile.',
+        network: 'Couldn’t reach Shikimori. Check your connection and try again.',
+        invalidResponse: 'Shikimori returned an unexpected response. Try again later.',
+        saveFailed: 'Your changes could not be saved in this browser. Please try again.',
+      },
+    },
+    posters: {
+      label: 'Posters',
+      description:
+        'Automatically load posters for titles that don’t have one. Anime imported from Shikimori use their Shikimori poster; other titles are searched by name.',
+      missing: (count: number) => `${enCount('titles', count)} without a poster`,
+      empty: 'No titles yet',
+      allSet: 'All posters loaded',
+      load: 'Load missing posters',
+      loading: 'Loading posters…',
+      progress: (done: number, total: number) => `Loading posters (${done} of ${total})…`,
+      done: (found: number, failed: number) =>
+        found === 0
+          ? 'No posters could be loaded. Check your connection and try again.'
+          : failed > 0
+            ? `Loaded posters for ${enCount('titles', found)}; ${failed} still without a poster.`
+            : `Loaded posters for ${enCount('titles', found)}.`,
+      error: 'Couldn’t save the loaded posters in this browser. Please try again.',
+    },
     about: 'About',
     version: {
       label: 'Version',
       description: 'SoloWatching personal media tracker.',
-      value: '0.1.0',
+      value: '0.2.0',
     },
     account: {
       label: 'Account',
       description: 'No sign-up needed — SoloWatching is just for you.',
       value: 'Not required',
+    },
+    github: {
+      label: 'GitHub',
+      description: 'Source code and project updates on GitHub.',
+      action: 'Open on GitHub',
     },
   },
   form: {
@@ -345,6 +388,7 @@ const ru: Messages = {
     dashboard: { label: 'Обзор', description: 'Кратко о всём, что вы смотрите.' },
     library: { label: 'Библиотека', description: 'Все ваши тайтлы в одном месте.' },
     favorites: { label: 'Избранное', description: 'Тайтлы, которые вы любите больше всего.' },
+    reading: { label: 'Чтение', description: 'Книги и манга, которые вы читаете.' },
     statistics: { label: 'Статистика', description: 'Аналитика ваших просмотров.' },
     settings: { label: 'Настройки', description: 'Параметры приложения SoloWatching.' },
   },
@@ -406,6 +450,15 @@ const ru: Messages = {
     typeLabels: { movie: 'Фильмы', series: 'Сериалы', anime: 'Аниме' },
     filterCategory: 'Фильтр по категории',
     filterStatus: 'Фильтр по статусу',
+    viewLabel: 'Вид библиотеки',
+    viewGrid: 'Обложки',
+    viewList: 'Список',
+    columns: {
+      title: 'Название',
+      progress: 'Прогресс',
+      status: 'Статус',
+      rating: 'Оценка',
+    },
     noResults: (query: string) => `Ничего не найдено по запросу «${query}»`,
     searchEmpty: (noun: CountNoun) => `У вас пока нет ${RU_GENITIVE[noun]}, поэтому искать нечего.`,
     searchNoMatch: (noun: CountNoun, status?: MediaStatus) =>
@@ -425,33 +478,20 @@ const ru: Messages = {
     emptyDescription:
       'Тайтлы, которые вы отметите как избранные — фильмы, сериалы или аниме — появятся здесь. Откройте тайтл и установите флажок «В избранное».',
   },
+  reading: {
+    inDevelopmentTitle: 'В разработке',
+    inDevelopmentDescription:
+      'Раздел книг и манги пока в разработке. Он появится здесь в одном из следующих обновлений.',
+  },
   statistics: {
-    summary: (empty: boolean) =>
-      empty
-        ? 'Статистика строится по вашей библиотеке. Сейчас она пуста, поэтому измерять нечего.'
-        : 'Статистика строится по вашей библиотеке. Графики для ваших тайтлов пока недоступны.',
-    noData: 'Пока нет данных',
-    panels: {
-      activity: {
-        title: 'Активность просмотров',
-        text: 'Здесь появится хронология того, что вы смотрите по месяцам.',
-      },
-      byType: {
-        title: 'По типам',
-        text: 'Посмотрите, как ваша библиотека делится на фильмы, сериалы и аниме.',
-      },
-      time: {
-        title: 'Затраченное время',
-        text: 'Общее время просмотра рассчитывается по завершённым тайтлам.',
-      },
-      milestones: {
-        title: 'Достижения',
-        text: 'Серии завершений и важные отметки открываются по мере роста библиотеки.',
-      },
-    },
+    inDevelopmentTitle: 'В разработке',
+    inDevelopmentDescription:
+      'Статистика пока в разработке. Графики и аналитика вашей библиотеки появятся здесь в одном из следующих обновлений.',
   },
   settings: {
+    categoriesLabel: 'Разделы настроек',
     appearance: 'Оформление',
+    library: 'Библиотека',
     language: {
       label: 'Язык',
       description: 'Язык интерфейса SoloWatching.',
@@ -528,16 +568,60 @@ const ru: Messages = {
         unreadablePoster: 'Не удалось прочитать изображение обложки.',
       },
     },
+    shikimori: {
+      label: 'Импорт из Shikimori',
+      description:
+        'Импортируйте список аниме по нику или ссылке на профиль Shikimori. Новые тайтлы добавятся, ранее импортированные обновятся, а фильмы, сериалы, избранное и заметки сохранятся.',
+      placeholder: 'Ник или ссылка на профиль',
+      inputLabel: 'Ник или ссылка на профиль Shikimori',
+      import: 'Импортировать',
+      importing: 'Импорт…',
+      loadingList: 'Загружаем список из Shikimori…',
+      loadingPosters: (done: number, total: number) => `Загружаем обложки (${done} из ${total})…`,
+      imported: (total: number, added: number, updated: number, skipped: number) =>
+        `Импортировано ${ruCount('anime', total)}: добавлено ${added}, обновлено ${updated}${
+          skipped > 0 ? `, уже было в библиотеке ${skipped}` : ''
+        }.`,
+      errors: {
+        invalidProfile: 'Укажите ник Shikimori или ссылку на профиль.',
+        notFound: 'Профиль Shikimori не найден. Проверьте ник или ссылку.',
+        empty: 'В этом профиле Shikimori нет аниме.',
+        network: 'Не удалось связаться с Shikimori. Проверьте подключение и попробуйте ещё раз.',
+        invalidResponse: 'Shikimori вернул неожиданный ответ. Попробуйте позже.',
+        saveFailed: 'Не удалось сохранить изменения в этом браузере. Попробуйте ещё раз.',
+      },
+    },
+    posters: {
+      label: 'Обложки',
+      description:
+        'Автоматически загружайте обложки для тайтлов, у которых их нет. Для аниме из Shikimori используется обложка Shikimori, остальные ищутся по названию.',
+      missing: (count: number) => `Без обложки: ${ruCount('titles', count)}`,
+      empty: 'Пока нет тайтлов',
+      allSet: 'Все обложки загружены',
+      load: 'Загрузить обложки',
+      loading: 'Загружаем обложки…',
+      progress: (done: number, total: number) => `Загружаем обложки (${done} из ${total})…`,
+      done: (found: number, failed: number) =>
+        found === 0
+          ? 'Не удалось загрузить обложки. Проверьте подключение и попробуйте ещё раз.'
+          : `Загружено обложек: ${found}${failed > 0 ? `, ещё без обложки: ${failed}` : ''}.`,
+      error: 'Не удалось сохранить загруженные обложки в этом браузере. Попробуйте ещё раз.',
+    },
     about: 'О приложении',
     version: {
       label: 'Версия',
       description: 'SoloWatching — личный трекер просмотров.',
-      value: '0.1.0',
+      value: '0.2.0',
     },
     account: {
       label: 'Аккаунт',
       description: 'Регистрация не нужна — SoloWatching только для вас.',
       value: 'Не требуется',
+    },
+    github: {
+      label: 'GitHub',
+      description: 'Исходный код и обновления проекта на GitHub.',
+      action: 'Открыть на GitHub',
     },
   },
   form: {

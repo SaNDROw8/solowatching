@@ -1,4 +1,5 @@
 import type { MediaType } from '../media'
+import { SHIKIMORI_BASE, toShikimoriImageUrl } from './shikimori'
 
 /**
  * Looks up a poster for a title using free, keyless sources. The image is
@@ -92,12 +93,12 @@ interface ShikimoriAnime {
 }
 
 const searchShikimori: SearchFn = async (query, signal) => {
-  const url = `https://shikimori.one/api/animes?search=${encodeURIComponent(query)}&limit=5`
+  const url = `${SHIKIMORI_BASE}/api/animes?search=${encodeURIComponent(query)}&limit=5`
   const data = await fetchJson<ShikimoriAnime[]>(url, signal)
   if (!Array.isArray(data)) return []
   const candidates: Candidate[] = []
   for (const anime of data) {
-    const imageUrl = absoluteUrl(anime.image?.original ?? anime.image?.preview, 'https://shikimori.one')
+    const imageUrl = toShikimoriImageUrl(anime.image?.original ?? anime.image?.preview)
     if (imageUrl) candidates.push({ source: 'shikimori', imageUrl })
   }
   return candidates

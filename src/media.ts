@@ -3,7 +3,7 @@ import { Film, Sparkles, Tv, type LucideIcon } from 'lucide-react'
 export type MediaType = 'movie' | 'series' | 'anime'
 export type MediaStatus = 'planned' | 'watching' | 'completed' | 'on-hold' | 'dropped'
 
-/** A title the user tracks. Every field is entered by hand. */
+/** A title the user tracks, entered by hand or imported from Shikimori. */
 export interface MediaEntry {
   id: string
   type: MediaType
@@ -18,7 +18,7 @@ export interface MediaEntry {
   rating?: number
   notes?: string
   favorite: boolean
-  /** Image picked from the user's own computer */
+  /** Poster image stored as a Blob (picked locally, looked up, or downloaded) */
   poster?: Blob
   createdAt: number
   updatedAt: number

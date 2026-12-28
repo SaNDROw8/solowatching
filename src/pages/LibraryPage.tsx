@@ -1,5 +1,6 @@
-import { Library, Plus, SearchX } from 'lucide-react'
-import { useMemo, useState } from 'react'
+import { LayoutGrid, Library, List, Plus, SearchX } from 'lucide-react'
+import { useEffect, useMemo, useState } from 'react'
+import { LibraryListView } from '../components/media/LibraryListView'
 import { MediaCard } from '../components/media/MediaCard'
 import { Button } from '../components/ui/Button'
 import { EmptyState } from '../components/ui/EmptyState'
@@ -9,6 +10,9 @@ import { MEDIA_STATUS_IDS, MEDIA_TYPE_IDS, type MediaEntry, type MediaStatus, ty
 
 type TypeFilter = 'all' | MediaType
 type StatusFilter = 'all' | MediaStatus
+type LibraryView = 'grid' | 'list'
+
+const VIEW_STORAGE_KEY = 'solowatching:library-view'
 
 interface LibraryPageProps {
   entries: MediaEntry[]
@@ -23,14 +27,33 @@ function initialStatusFilter(): StatusFilter {
   return MEDIA_STATUS_IDS.find((id) => id === hash) ?? 'all'
 }
 
+function initialView(): LibraryView {
+  try {
+    const saved = window.localStorage.getItem(VIEW_STORAGE_KEY)
+    if (saved === 'grid' || saved === 'list') return saved
+  } catch {
+    // localStorage may be unavailable in some private modes
+  }
+  return 'grid'
+}
+
 export function LibraryPage({ entries, search, onAdd, onOpen }: LibraryPageProps) {
   const { m } = useI18n()
   const [typeFilter, setTypeFilter] = useState<TypeFilter>('all')
   const [statusFilter, setStatusFilter] = useState<StatusFilter>(initialStatusFilter)
+  const [view, setView] = useState<LibraryView>(initialView)
   const query = search.trim()
   const needle = query.toLowerCase()
   const type = typeFilter === 'all' ? undefined : typeFilter
   const status = statusFilter === 'all' ? undefined : statusFilter
+
+  useEffect(() => {
+    try {
+      window.localStorage.setItem(VIEW_STORAGE_KEY, view)
+    } catch {
+      // View still switches for this session when storage is unavailable
+    }
+  }, [view])
 
   const typeOptions = [
     { value: 'all' as const, label: m.common.all },
@@ -39,6 +62,10 @@ export function LibraryPage({ entries, search, onAdd, onOpen }: LibraryPageProps
   const statusOptions = [
     { value: 'all' as const, label: m.common.all },
     ...MEDIA_STATUS_IDS.map((id) => ({ value: id, label: m.statuses[id] })),
+  ]
+  const viewOptions = [
+    { value: 'grid' as const, label: m.library.viewGrid, icon: LayoutGrid },
+    { value: 'list' as const, label: m.library.viewList, icon: List },
   ]
 
   const inSection = useMemo(() => (type ? entries.filter((e) => e.type === type) : entries), [entries, type])
@@ -83,23 +110,35 @@ export function LibraryPage({ entries, search, onAdd, onOpen }: LibraryPageProps
             {addButton}
           </div>
         </div>
-        <FilterTabs
-          label={m.library.filterStatus}
-          options={statusOptions}
-          value={statusFilter}
-          onChange={(next) => {
-            clearHash()
-            setStatusFilter(next)
-          }}
-        />
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <FilterTabs
+            label={m.library.filterStatus}
+            options={statusOptions}
+            value={statusFilter}
+            onChange={(next) => {
+              clearHash()
+              setStatusFilter(next)
+            }}
+          />
+          <FilterTabs
+            label={m.library.viewLabel}
+            options={viewOptions}
+            value={view}
+            onChange={setView}
+          />
+        </div>
       </div>
 
       {visible.length > 0 ? (
-        <div className="stagger-in grid grid-cols-2 gap-4 sm:grid-cols-3 md:grid-cols-4 xl:grid-cols-5 xl:gap-5 2xl:grid-cols-6">
-          {visible.map((entry) => (
-            <MediaCard key={entry.id} entry={entry} onOpen={onOpen} />
-          ))}
-        </div>
+        view === 'list' ? (
+          <LibraryListView entries={visible} onOpen={onOpen} />
+        ) : (
+          <div className="stagger-in grid grid-cols-2 gap-4 sm:grid-cols-3 md:grid-cols-4 xl:grid-cols-5 xl:gap-5 2xl:grid-cols-6">
+            {visible.map((entry) => (
+              <MediaCard key={entry.id} entry={entry} onOpen={onOpen} />
+            ))}
+          </div>
+        )
       ) : query ? (
         <EmptyState
           icon={SearchX}

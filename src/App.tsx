@@ -11,6 +11,7 @@ import { findNavItem, type NavItem } from './navigation'
 const Dashboard = lazy(() => import('./pages/Dashboard').then((m) => ({ default: m.Dashboard })))
 const LibraryPage = lazy(() => import('./pages/LibraryPage').then((m) => ({ default: m.LibraryPage })))
 const Favorites = lazy(() => import('./pages/Favorites').then((m) => ({ default: m.Favorites })))
+const Reading = lazy(() => import('./pages/Reading').then((m) => ({ default: m.Reading })))
 const Statistics = lazy(() => import('./pages/Statistics').then((m) => ({ default: m.Statistics })))
 const Settings = lazy(() => import('./pages/Settings').then((m) => ({ default: m.Settings })))
 const MediaFormDialog = lazy(() =>
@@ -28,9 +29,13 @@ interface PageContext {
   openAdd: (type?: MediaType) => void
   openEdit: (entry: MediaEntry) => void
   restore: (entries: MediaEntry[]) => Promise<void>
+  saveMany: (entries: MediaEntry[]) => Promise<void>
 }
 
-function renderPage(page: NavItem, { entries, search, hash, navigate, openAdd, openEdit, restore }: PageContext) {
+function renderPage(
+  page: NavItem,
+  { entries, search, hash, navigate, openAdd, openEdit, restore, saveMany }: PageContext,
+) {
   switch (page.id) {
     case 'dashboard':
       return <Dashboard entries={entries} onNavigate={navigate} onAdd={() => openAdd()} onOpen={openEdit} />
@@ -47,10 +52,12 @@ function renderPage(page: NavItem, { entries, search, hash, navigate, openAdd, o
       )
     case 'favorites':
       return <Favorites entries={entries} onOpen={openEdit} />
+    case 'reading':
+      return <Reading />
     case 'statistics':
-      return <Statistics total={entries.length} />
+      return <Statistics />
     case 'settings':
-      return <Settings entries={entries} onRestore={restore} />
+      return <Settings entries={entries} onRestore={restore} onSaveMany={saveMany} />
   }
 }
 
@@ -93,8 +100,9 @@ export default function App() {
         openAdd,
         openEdit,
         restore: library.restore,
+        saveMany: library.saveMany,
       }),
-    [page, library.entries, library.restore, deferredSearch, hash, navigate, openAdd, openEdit],
+    [page, library.entries, library.restore, library.saveMany, deferredSearch, hash, navigate, openAdd, openEdit],
   )
 
   return (
