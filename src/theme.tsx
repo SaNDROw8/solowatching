@@ -14,7 +14,7 @@ const STORAGE_KEY = 'solowatching:theme'
 const THEMES: readonly ThemeId[] = ['dark', 'new-year']
 const THEME_COLOR: Record<ThemeId, string> = {
   dark: '#0e0e11',
-  'new-year': '#09121d',
+  'new-year': '#121a23',
 }
 
 interface ThemeContextValue {

@@ -106,7 +106,7 @@ export function Dashboard({ entries, onNavigate, onAdd, onOpen }: DashboardProps
 
   const sectionHeading = (title: string) => (
     <h2 className="flex items-center gap-2.5 font-display text-lg font-semibold tracking-tight text-ink">
-      <span className="h-4 w-1 rounded-full bg-primary/70" aria-hidden />
+      <span className="section-accent-bar h-4 w-1 rounded-full bg-primary/70" aria-hidden />
       {title}
     </h2>
   )
@@ -129,7 +129,7 @@ export function Dashboard({ entries, onNavigate, onAdd, onOpen }: DashboardProps
   )
 
   return (
-    <div className="space-y-10">
+    <div className="dashboard-sections space-y-10">
       <section className="flex flex-col gap-5 sm:flex-row sm:items-end sm:justify-between">
         <div className="max-w-xl space-y-2">
           <h2 className="font-display text-3xl font-semibold tracking-tight text-ink sm:text-4xl">

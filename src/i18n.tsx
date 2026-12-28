@@ -206,7 +206,7 @@ const en = {
       label: 'Accent color',
       description: 'Highlight color used across the app.',
       value: 'Indigo',
-      newYearValue: 'Gold',
+      newYearValue: 'Festive',
     },
     dataAndStorage: 'Data & storage',
     storageLocation: {
@@ -516,7 +516,7 @@ const ru: Messages = {
       label: 'Акцентный цвет',
       description: 'Цвет выделения по всему приложению.',
       value: 'Индиго',
-      newYearValue: 'Золотой',
+      newYearValue: 'Праздничный',
     },
     dataAndStorage: 'Данные и хранилище',
     storageLocation: {
