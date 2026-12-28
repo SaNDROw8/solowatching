@@ -10,9 +10,9 @@ It is not a streaming service: you cannot watch anything inside the app.
 
 - **Keep your watchlist in one place** — add movies, TV series, and anime, and mark each one as Planned, Watching, Completed, On Hold, or Dropped.
 - **Remember the details** — add the year, episode progress, your personal rating, short notes, and mark favorites.
-- **Add posters easily** — upload a poster from your device or let SoloWatching find one automatically while you type the title.
+- **Add posters easily** — upload a poster from your device, let SoloWatching find one automatically while you type the title, or load missing posters for your whole library in Settings.
 - **See what's next** — the home page shows recently added titles, what you are currently watching with your progress, your favorites, and quick totals.
-- **Find any title fast** — filter your library by category or status, or search by name.
+- **Find any title fast** — filter your library by category or status, switch between poster and compact list views, or search by name.
 - **Keep your library private** — everything is saved only in your own browser. There is no account, no sign-up, and your list is never sent anywhere.
 - **Import from Shikimori** — bring your anime list from a Shikimori profile by nickname or link, with statuses, ratings, progress and posters.
 - **Protect your list** — save a backup of your whole library, including posters, and load it again later or in another browser.

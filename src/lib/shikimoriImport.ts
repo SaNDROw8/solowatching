@@ -1,22 +1,21 @@
 import type { MediaEntry, MediaStatus } from '../media'
+import { fetchImageBlob } from './posterFetch'
+import { SHIKIMORI_BASE, SHIKIMORI_ENTRY_PREFIX, toShikimoriImageUrl } from './shikimori'
 
 /**
  * Imports a user's anime list from the public Shikimori API. The request is
  * made directly from the browser (the API sends CORS headers), and posters are
- * downloaded as Blobs so the library stays local.
+ * downloaded from the Shikimori image CDN as Blobs so the library stays local.
  */
-export const SHIKIMORI_BASE = 'https://shikimori.io'
 const SHIKIMORI_API = `${SHIKIMORI_BASE}/api`
 const PAGE_LIMIT = 5000
 const MAX_PAGES = 20
 const REQUEST_TIMEOUT_MS = 15000
-const POSTER_TIMEOUT_MS = 6000
-const POSTER_BUDGET_MS = 30000
+const POSTER_TIMEOUT_MS = 8000
+const POSTER_BUDGET_MS = 120000
 const POSTER_CONCURRENCY = 4
-const MAX_POSTER_BYTES = 10 * 1024 * 1024
 const MAX_TITLE_LENGTH = 200
 const MAX_YEAR_OFFSET = 10
-const PROFILE_ID_PREFIX = 'shikimori-anime-'
 
 export type ShikimoriImportErrorCode =
   | 'invalidProfile'
@@ -258,18 +257,6 @@ function parseYear(value: unknown): number | undefined {
   return year >= 1870 && year <= maxYear ? year : undefined
 }
 
-function absoluteImageUrl(value: unknown): string | undefined {
-  if (typeof value !== 'string' || !value) return undefined
-  try {
-    const parsed = new URL(value, SHIKIMORI_BASE)
-    if (parsed.protocol !== 'https:') return undefined
-    if (!/(^|\.)(shikimori\.(?:io|one|me)|shikiimg\.com)$/i.test(parsed.hostname)) return undefined
-    return parsed.href
-  } catch {
-    return undefined
-  }
-}
-
 function mapRates(rates: unknown[], now: number): ShikimoriItem[] {
   const items: ShikimoriItem[] = []
   const seenIds = new Set<number>()
@@ -303,11 +290,11 @@ function mapRates(rates: unknown[], now: number): ShikimoriItem[] {
 
     const image = isRecord(anime.image) ? anime.image : undefined
     const posterUrl =
-      absoluteImageUrl(image?.preview) ?? absoluteImageUrl(image?.original) ?? absoluteImageUrl(image?.x96)
+      toShikimoriImageUrl(image?.preview) ?? toShikimoriImageUrl(image?.original) ?? toShikimoriImageUrl(image?.x96)
 
     const aliases = [russian, name].flatMap((value) => (value ? [normalizeTitle(value)] : []))
     const entry: MediaEntry = {
-      id: `${PROFILE_ID_PREFIX}${animeId}`,
+      id: `${SHIKIMORI_ENTRY_PREFIX}${animeId}`,
       type: 'anime',
       title,
       status,
@@ -328,23 +315,7 @@ function mapRates(rates: unknown[], now: number): ShikimoriItem[] {
 }
 
 async function fetchPosterBlob(url: string, parent: AbortSignal): Promise<Blob | null> {
-  try {
-    return await withTimeout(parent, POSTER_TIMEOUT_MS, async (signal) => {
-      const response = await fetch(url, {
-        signal,
-        headers: { Accept: 'image/avif,image/webp,image/apng,image/png,image/jpeg,image/*;q=0.8' },
-      })
-      if (!response.ok) return null
-      const contentType = (response.headers.get('content-type') ?? '').split(';')[0].trim().toLowerCase()
-      if (!contentType.startsWith('image/') || contentType === 'image/svg+xml') return null
-      const blob = await response.blob()
-      if (blob.size === 0 || blob.size > MAX_POSTER_BYTES) return null
-      return blob.type.startsWith('image/') ? blob : new Blob([blob], { type: contentType })
-    })
-  } catch (error) {
-    if (parent.aborted) throw error
-    return null
-  }
+  return fetchImageBlob(url, parent, POSTER_TIMEOUT_MS)
 }
 
 interface PosterTarget {
@@ -365,6 +336,7 @@ async function fetchPosters(
   let done = 0
   let successes = 0
   let failures = 0
+  let consecutiveFailures = 0
   let stopped = false
 
   const worker = async () => {
@@ -382,10 +354,12 @@ async function fetchPosters(
         posters.set(target.id, blob)
         successes += 1
         failures = 0
+        consecutiveFailures = 0
       } else {
         failures += 1
+        consecutiveFailures += 1
         // If the image host is unreachable or blocked, don't keep retrying for every title.
-        if (successes === 0 && failures >= 6) stopped = true
+        if ((successes === 0 && failures >= 6) || consecutiveFailures >= 15) stopped = true
       }
       done += 1
       onProgress?.(done, targets.length)
@@ -424,7 +398,7 @@ export async function importFromShikimori(
   const existingById = new Map(existing.map((entry) => [entry.id, entry]))
   const manualTitles = new Set<string>()
   for (const entry of existing) {
-    if (entry.type !== 'anime' || entry.id.startsWith(PROFILE_ID_PREFIX)) continue
+    if (entry.type !== 'anime' || entry.id.startsWith(SHIKIMORI_ENTRY_PREFIX)) continue
     manualTitles.add(normalizeTitle(entry.title))
   }
 

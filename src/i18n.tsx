@@ -145,6 +145,15 @@ const en = {
     typeLabels: { movie: 'Movies', series: 'TV Series', anime: 'Anime' },
     filterCategory: 'Filter by category',
     filterStatus: 'Filter by status',
+    viewLabel: 'Library view',
+    viewGrid: 'Posters',
+    viewList: 'List',
+    columns: {
+      title: 'Title',
+      progress: 'Progress',
+      status: 'Status',
+      rating: 'Rating',
+    },
     noResults: (query: string) => `No results for “${query}”`,
     searchEmpty: (noun: CountNoun) =>
       `You haven't added any ${EN_NOUNS[noun][1]} yet, so there's nothing to search.`,
@@ -275,6 +284,24 @@ const en = {
         invalidResponse: 'Shikimori returned an unexpected response. Try again later.',
         saveFailed: 'Your changes could not be saved in this browser. Please try again.',
       },
+    },
+    posters: {
+      label: 'Posters',
+      description:
+        'Automatically load posters for titles that don’t have one. Anime imported from Shikimori use their Shikimori poster; other titles are searched by name.',
+      missing: (count: number) => `${enCount('titles', count)} without a poster`,
+      empty: 'No titles yet',
+      allSet: 'All posters loaded',
+      load: 'Load missing posters',
+      loading: 'Loading posters…',
+      progress: (done: number, total: number) => `Loading posters (${done} of ${total})…`,
+      done: (found: number, failed: number) =>
+        found === 0
+          ? 'No posters could be loaded. Check your connection and try again.'
+          : failed > 0
+            ? `Loaded posters for ${enCount('titles', found)}; ${failed} still without a poster.`
+            : `Loaded posters for ${enCount('titles', found)}.`,
+      error: 'Couldn’t save the loaded posters in this browser. Please try again.',
     },
     about: 'About',
     version: {
@@ -416,6 +443,15 @@ const ru: Messages = {
     typeLabels: { movie: 'Фильмы', series: 'Сериалы', anime: 'Аниме' },
     filterCategory: 'Фильтр по категории',
     filterStatus: 'Фильтр по статусу',
+    viewLabel: 'Вид библиотеки',
+    viewGrid: 'Обложки',
+    viewList: 'Список',
+    columns: {
+      title: 'Название',
+      progress: 'Прогресс',
+      status: 'Статус',
+      rating: 'Оценка',
+    },
     noResults: (query: string) => `Ничего не найдено по запросу «${query}»`,
     searchEmpty: (noun: CountNoun) => `У вас пока нет ${RU_GENITIVE[noun]}, поэтому искать нечего.`,
     searchNoMatch: (noun: CountNoun, status?: MediaStatus) =>
@@ -545,6 +581,22 @@ const ru: Messages = {
         invalidResponse: 'Shikimori вернул неожиданный ответ. Попробуйте позже.',
         saveFailed: 'Не удалось сохранить изменения в этом браузере. Попробуйте ещё раз.',
       },
+    },
+    posters: {
+      label: 'Обложки',
+      description:
+        'Автоматически загружайте обложки для тайтлов, у которых их нет. Для аниме из Shikimori используется обложка Shikimori, остальные ищутся по названию.',
+      missing: (count: number) => `Без обложки: ${ruCount('titles', count)}`,
+      empty: 'Пока нет тайтлов',
+      allSet: 'Все обложки загружены',
+      load: 'Загрузить обложки',
+      loading: 'Загружаем обложки…',
+      progress: (done: number, total: number) => `Загружаем обложки (${done} из ${total})…`,
+      done: (found: number, failed: number) =>
+        found === 0
+          ? 'Не удалось загрузить обложки. Проверьте подключение и попробуйте ещё раз.'
+          : `Загружено обложек: ${found}${failed > 0 ? `, ещё без обложки: ${failed}` : ''}.`,
+      error: 'Не удалось сохранить загруженные обложки в этом браузере. Попробуйте ещё раз.',
     },
     about: 'О приложении',
     version: {

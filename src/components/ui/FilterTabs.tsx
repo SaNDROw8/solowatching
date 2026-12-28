@@ -1,6 +1,9 @@
+import type { LucideIcon } from 'lucide-react'
+
 export interface FilterOption<T extends string> {
   value: T
   label: string
+  icon?: LucideIcon
 }
 
 interface FilterTabsProps<T extends string> {
@@ -20,6 +23,7 @@ export function FilterTabs<T extends string>({ options, value, onChange, label }
     >
       {options.map((option) => {
         const active = option.value === value
+        const Icon = option.icon
         return (
           <button
             key={option.value}
@@ -27,12 +31,13 @@ export function FilterTabs<T extends string>({ options, value, onChange, label }
             type="button"
             aria-selected={active}
             onClick={() => onChange(option.value)}
-            className={`rounded-lg px-2.5 py-1 text-[13px] font-medium leading-5 transition-[color,background-color,box-shadow,scale] duration-200 ease-smooth active:scale-[0.97] motion-reduce:active:scale-100 ${
+            className={`inline-flex items-center gap-1.5 rounded-lg px-2.5 py-1 text-[13px] font-medium leading-5 transition-[color,background-color,box-shadow,scale] duration-200 ease-smooth active:scale-[0.97] motion-reduce:active:scale-100 ${
               active
                 ? 'bg-primary/15 text-primary shadow-[0_2px_12px_-6px_rgba(157,155,245,0.7)] ring-1 ring-inset ring-primary/20'
                 : 'text-muted hover:bg-white/[0.05] hover:text-ink'
             }`}
           >
+            {Icon && <Icon className="size-3.5 shrink-0" aria-hidden />}
             {option.label}
           </button>
         )

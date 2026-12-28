@@ -18,7 +18,7 @@ export interface MediaEntry {
   rating?: number
   notes?: string
   favorite: boolean
-  /** Image picked from the user's own computer */
+  /** Poster image stored as a Blob (picked locally, looked up, or downloaded) */
   poster?: Blob
   createdAt: number
   updatedAt: number

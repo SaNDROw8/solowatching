@@ -1,10 +1,11 @@
-import { Database, Download, Info, Palette, RefreshCw, Upload, type LucideIcon } from 'lucide-react'
+import { Database, Download, Images, Info, Palette, RefreshCw, Upload, type LucideIcon } from 'lucide-react'
 import { useEffect, useRef, useState, type ReactNode } from 'react'
 import { Button } from '../components/ui/Button'
 import { Card } from '../components/ui/Card'
 import { LanguageSwitch } from '../components/ui/LanguageSwitch'
 import { useI18n } from '../i18n'
 import { BackupError, downloadLibraryBackup, parseLibraryBackup } from '../lib/backup'
+import { loadMissingPosters, type PosterBackfillProgress } from '../lib/posterBackfill'
 import {
   importFromShikimori,
   ShikimoriImportError,
@@ -79,6 +80,12 @@ type ShikimoriStatus =
   | { state: 'imported'; total: number; added: number; updated: number; skipped: number }
   | { state: 'error'; code: ShikimoriImportErrorCode | 'saveFailed' }
 
+type PostersStatus =
+  | { state: 'idle' }
+  | { state: 'loading'; progress?: PosterBackfillProgress }
+  | { state: 'done'; found: number; failed: number }
+  | { state: 'error' }
+
 export function Settings({ entries, onRestore, onSaveMany }: SettingsProps) {
   const { m } = useI18n()
   const [persistence, setPersistence] = useState<PersistenceDisplay>('checking')
@@ -87,8 +94,10 @@ export function Settings({ entries, onRestore, onSaveMany }: SettingsProps) {
   const [backup, setBackup] = useState<BackupStatus>({ state: 'idle' })
   const [shikimoriInput, setShikimoriInput] = useState('')
   const [shikimori, setShikimori] = useState<ShikimoriStatus>({ state: 'idle' })
+  const [posters, setPosters] = useState<PostersStatus>({ state: 'idle' })
   const fileRef = useRef<HTMLInputElement>(null)
   const shikimoriAbortRef = useRef<AbortController | undefined>(undefined)
+  const postersAbortRef = useRef<AbortController | undefined>(undefined)
 
   useEffect(() => {
     let cancelled = false
@@ -100,7 +109,13 @@ export function Settings({ entries, onRestore, onSaveMany }: SettingsProps) {
     }
   }, [])
 
-  useEffect(() => () => shikimoriAbortRef.current?.abort(), [])
+  useEffect(
+    () => () => {
+      shikimoriAbortRef.current?.abort()
+      postersAbortRef.current?.abort()
+    },
+    [],
+  )
 
   const backupErrorMessage = (error: unknown, fallback: string): string => {
     if (error instanceof BackupError) {
@@ -227,8 +242,39 @@ export function Settings({ entries, onRestore, onSaveMany }: SettingsProps) {
     }
   }
 
+  const loadPosters = async () => {
+    const controller = new AbortController()
+    postersAbortRef.current?.abort()
+    postersAbortRef.current = controller
+    setPosters({ state: 'loading' })
+    try {
+      const result = await loadMissingPosters(entries, {
+        signal: controller.signal,
+        onProgress: (progress) => {
+          if (controller.signal.aborted) return
+          setPosters((current) => (current.state === 'loading' ? { state: 'loading', progress } : current))
+        },
+        onUpdate: async (updated) => {
+          if (controller.signal.aborted) return
+          await onSaveMany(updated)
+        },
+      })
+      if (controller.signal.aborted) return
+      setPosters({ state: 'done', found: result.found, failed: result.failed })
+    } catch (error) {
+      if (controller.signal.aborted) return
+      if (error instanceof DOMException && error.name === 'AbortError') return
+      setPosters({ state: 'error' })
+    } finally {
+      if (postersAbortRef.current === controller) postersAbortRef.current = undefined
+    }
+  }
+
   const backupBusy = backup.state === 'saving' || backup.state === 'importing'
   const shikimoriBusy = shikimori.state === 'importing'
+  const postersBusy = posters.state === 'loading'
+  const dataBusy = shikimoriBusy || postersBusy
+  const missingPosters = entries.filter((entry) => !entry.poster).length
 
   const persistenceInfo = m.settings.persistentStorage.states[persistence]
   const persistenceDescription =
@@ -369,14 +415,56 @@ export function Settings({ entries, onRestore, onSaveMany }: SettingsProps) {
                 autoComplete="off"
                 spellCheck={false}
                 maxLength={200}
-                disabled={shikimoriBusy}
+                disabled={dataBusy}
                 className="h-9 w-52 rounded-lg border border-line bg-sidebar px-3 text-sm text-ink transition-[border-color,box-shadow,background-color] duration-200 ease-smooth placeholder:text-muted/60 hover:border-white/15 focus:border-primary/60 focus:outline-none focus:ring-2 focus:ring-primary/20 disabled:opacity-60"
               />
-              <Button type="submit" variant="ghost" disabled={shikimoriBusy}>
+              <Button type="submit" variant="ghost" disabled={dataBusy}>
                 <RefreshCw className={`size-4 ${shikimoriBusy ? 'animate-spin' : ''}`} aria-hidden />
                 {shikimoriBusy ? m.settings.shikimori.importing : m.settings.shikimori.import}
               </Button>
             </form>
+          }
+        />
+        <SettingRow
+          label={m.settings.posters.label}
+          description={
+            <>
+              {m.settings.posters.description}
+              {posters.state === 'loading' && (
+                <span role="status" className="mt-1 block text-muted">
+                  {posters.progress && posters.progress.total > 0
+                    ? m.settings.posters.progress(posters.progress.done, posters.progress.total)
+                    : m.settings.posters.loading}
+                </span>
+              )}
+              {posters.state === 'done' && (
+                <span role="status" className="mt-1 block text-emerald-300">
+                  {m.settings.posters.done(posters.found, posters.failed)}
+                </span>
+              )}
+              {posters.state === 'error' && (
+                <span role="alert" className="mt-1 block text-rose-300">
+                  {m.settings.posters.error}
+                </span>
+              )}
+            </>
+          }
+          value={
+            entries.length === 0
+              ? m.settings.posters.empty
+              : missingPosters === 0
+                ? m.settings.posters.allSet
+                : m.settings.posters.missing(missingPosters)
+          }
+          action={
+            <Button
+              variant="ghost"
+              onClick={() => void loadPosters()}
+              disabled={missingPosters === 0 || dataBusy}
+            >
+              <Images className="size-4" aria-hidden />
+              {postersBusy ? m.settings.posters.loading : m.settings.posters.load}
+            </Button>
           }
         />
       </SettingGroup>
