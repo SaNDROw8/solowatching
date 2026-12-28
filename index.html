@@ -6,6 +6,14 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta name="color-scheme" content="dark" />
     <meta name="theme-color" content="#0e0e11" />
+    <script>
+      try {
+        if (localStorage.getItem('solowatching:theme') === 'new-year') {
+          document.documentElement.dataset.theme = 'new-year'
+          document.querySelector('meta[name="theme-color"]').setAttribute('content', '#09121d')
+        }
+      } catch (error) {}
+    </script>
     <meta name="description" content="SoloWatching — your personal tracker for movies, TV series, and anime." />
     <title>SoloWatching</title>
   </head>

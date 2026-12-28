@@ -7,7 +7,7 @@ interface ButtonProps extends ButtonHTMLAttributes<HTMLButtonElement> {
 }
 
 const VARIANTS: Record<Variant, string> = {
-  primary: 'bg-primary text-canvas hover:bg-primary/90 hover:shadow-[0_8px_22px_-10px_rgba(157,155,245,0.75)]',
+  primary: 'bg-primary text-canvas hover:bg-primary/90 hover:shadow-[0_8px_22px_-10px_var(--primary-glow-button)]',
   ghost: 'border border-line text-ink hover:border-white/15 hover:bg-white/[0.05]',
   danger: 'border border-rose-400/20 text-rose-300 hover:bg-rose-400/10',
 }

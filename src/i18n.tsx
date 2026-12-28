@@ -197,10 +197,16 @@ const en = {
       description: 'SoloWatching uses a dark interface.',
       value: 'Dark',
     },
+    newYear: {
+      label: 'New Year theme',
+      description: 'Temporary festive look with a winter-night palette and rare falling snowflakes.',
+      toggleLabel: 'New Year theme',
+    },
     accent: {
       label: 'Accent color',
       description: 'Highlight color used across the app.',
       value: 'Indigo',
+      newYearValue: 'Gold',
     },
     dataAndStorage: 'Data & storage',
     storageLocation: {
@@ -501,10 +507,16 @@ const ru: Messages = {
       description: 'SoloWatching использует тёмный интерфейс.',
       value: 'Тёмная',
     },
+    newYear: {
+      label: 'Новогоднее оформление',
+      description: 'Временный праздничный вид: зимняя палитра и редкие падающие снежинки.',
+      toggleLabel: 'Новогоднее оформление',
+    },
     accent: {
       label: 'Акцентный цвет',
       description: 'Цвет выделения по всему приложению.',
       value: 'Индиго',
+      newYearValue: 'Золотой',
     },
     dataAndStorage: 'Данные и хранилище',
     storageLocation: {

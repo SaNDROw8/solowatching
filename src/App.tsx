@@ -1,6 +1,7 @@
 import { lazy, Suspense, useCallback, useDeferredValue, useEffect, useMemo, useState } from 'react'
 import { Header } from './components/layout/Header'
 import { Sidebar } from './components/layout/Sidebar'
+import { Snowfall } from './components/layout/Snowfall'
 import { useMediaLibrary } from './hooks/useMediaLibrary'
 import { useRoute } from './hooks/useRoute'
 import { useI18n } from './i18n'
@@ -107,6 +108,7 @@ export default function App() {
 
   return (
     <div className="min-h-screen bg-canvas">
+      <Snowfall />
       <Sidebar activeId={page.id} open={menuOpen} onClose={closeMenu} onNavigate={navigate} />
       <div className="lg:pl-60">
         <Header page={page} search={search} onSearchChange={setSearch} onOpenMenu={openMenu} />

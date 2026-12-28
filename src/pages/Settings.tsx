@@ -14,7 +14,9 @@ import { Button } from '../components/ui/Button'
 import { Card } from '../components/ui/Card'
 import { FilterTabs } from '../components/ui/FilterTabs'
 import { LanguageSwitch } from '../components/ui/LanguageSwitch'
+import { Switch } from '../components/ui/Switch'
 import { useI18n } from '../i18n'
+import { useTheme } from '../theme'
 import { BackupError, downloadLibraryBackup, parseLibraryBackup } from '../lib/backup'
 import { loadMissingPosters, type PosterBackfillProgress } from '../lib/posterBackfill'
 import {
@@ -97,6 +99,8 @@ type PostersStatus =
 
 export function Settings({ entries, onRestore, onSaveMany }: SettingsProps) {
   const { m } = useI18n()
+  const { theme, setTheme } = useTheme()
+  const newYear = theme === 'new-year'
   const [category, setCategory] = useState<SettingsCategory>(initialCategory)
   const [persistence, setPersistence] = useState<PersistenceDisplay>('checking')
   const [requesting, setRequesting] = useState(false)
@@ -327,9 +331,20 @@ export function Settings({ entries, onRestore, onSaveMany }: SettingsProps) {
             value={m.settings.theme.value}
           />
           <SettingRow
+            label={m.settings.newYear.label}
+            description={m.settings.newYear.description}
+            action={
+              <Switch
+                checked={newYear}
+                onChange={(checked) => setTheme(checked ? 'new-year' : 'dark')}
+                label={m.settings.newYear.toggleLabel}
+              />
+            }
+          />
+          <SettingRow
             label={m.settings.accent.label}
             description={m.settings.accent.description}
-            value={m.settings.accent.value}
+            value={newYear ? m.settings.accent.newYearValue : m.settings.accent.value}
           />
         </Card>
       )}

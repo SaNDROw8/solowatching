@@ -25,6 +25,30 @@
   --animate-rise: rise-in 220ms var(--ease-smooth) backwards;
 }
 
+:root {
+  --primary-glow-button: rgb(157 155 245 / 0.75);
+  --primary-glow-switch: rgb(157 155 245 / 0.75);
+  --primary-glow-tab: rgb(157 155 245 / 0.7);
+  --primary-glow-sm: rgb(157 155 245 / 0.5);
+  --primary-glow-md: rgb(157 155 245 / 0.55);
+}
+
+/* Temporary festive variant: midnight-blue palette with warm gold accents */
+:root[data-theme='new-year'] {
+  --color-canvas: #09121d;
+  --color-sidebar: #0c1826;
+  --color-card: #122033;
+  --color-line: #233852;
+  --color-primary: #f2c66d;
+  --color-ink: #f5f8fc;
+  --color-muted: #93a8c0;
+  --primary-glow-button: rgb(242 198 109 / 0.6);
+  --primary-glow-switch: rgb(242 198 109 / 0.6);
+  --primary-glow-tab: rgb(242 198 109 / 0.55);
+  --primary-glow-sm: rgb(242 198 109 / 0.4);
+  --primary-glow-md: rgb(242 198 109 / 0.45);
+}
+
 @keyframes page-enter {
   from {
     opacity: 0;
@@ -103,6 +127,23 @@
   }
 }
 
+@keyframes snowfall-fall {
+  0% {
+    opacity: 0;
+    transform: translate3d(0, -12vh, 0) rotate(0deg);
+  }
+  8% {
+    opacity: var(--snow-opacity);
+  }
+  88% {
+    opacity: var(--snow-opacity);
+  }
+  100% {
+    opacity: 0;
+    transform: translate3d(var(--snow-drift), 112vh, 0) rotate(360deg);
+  }
+}
+
 @layer base {
   html {
     color-scheme: dark;
@@ -110,6 +151,24 @@
 
   body {
     @apply bg-canvas font-sans text-ink antialiased;
+  }
+
+  .snowfall {
+    position: fixed;
+    inset: 0;
+    z-index: 50;
+    overflow: hidden;
+    pointer-events: none;
+  }
+
+  .snowflake {
+    position: absolute;
+    top: -12vh;
+    color: rgb(225 238 255);
+    line-height: 1;
+    text-shadow: 0 0 6px rgb(180 215 255 / 0.45);
+    will-change: transform, opacity;
+    animation: snowfall-fall var(--snow-duration) linear var(--snow-delay) infinite;
   }
 
   ::selection {
@@ -221,5 +280,9 @@
   .stagger-in > *,
   dialog[open]:not([data-closing='true']) {
     animation-name: fade-in !important;
+  }
+
+  .snowfall {
+    display: none;
   }
 }
