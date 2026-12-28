@@ -185,7 +185,9 @@ const en = {
       'Statistics are still being built. Charts and insights about your library will appear here in a future update.',
   },
   settings: {
+    categoriesLabel: 'Settings categories',
     appearance: 'Appearance',
+    library: 'Library',
     language: {
       label: 'Language',
       description: 'Language used across the SoloWatching interface.',
@@ -307,12 +309,17 @@ const en = {
     version: {
       label: 'Version',
       description: 'SoloWatching personal media tracker.',
-      value: '0.1.0',
+      value: '0.2.0',
     },
     account: {
       label: 'Account',
       description: 'No sign-up needed — SoloWatching is just for you.',
       value: 'Not required',
+    },
+    github: {
+      label: 'GitHub',
+      description: 'Source code and project updates on GitHub.',
+      action: 'Open on GitHub',
     },
   },
   form: {
@@ -482,7 +489,9 @@ const ru: Messages = {
       'Статистика пока в разработке. Графики и аналитика вашей библиотеки появятся здесь в одном из следующих обновлений.',
   },
   settings: {
+    categoriesLabel: 'Разделы настроек',
     appearance: 'Оформление',
+    library: 'Библиотека',
     language: {
       label: 'Язык',
       description: 'Язык интерфейса SoloWatching.',
@@ -602,12 +611,17 @@ const ru: Messages = {
     version: {
       label: 'Версия',
       description: 'SoloWatching — личный трекер просмотров.',
-      value: '0.1.0',
+      value: '0.2.0',
     },
     account: {
       label: 'Аккаунт',
       description: 'Регистрация не нужна — SoloWatching только для вас.',
       value: 'Не требуется',
+    },
+    github: {
+      label: 'GitHub',
+      description: 'Исходный код и обновления проекта на GitHub.',
+      action: 'Открыть на GitHub',
     },
   },
   form: {

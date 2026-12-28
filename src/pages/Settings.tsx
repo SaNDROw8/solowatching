@@ -1,7 +1,18 @@
-import { Database, Download, Images, Info, Palette, RefreshCw, Upload, type LucideIcon } from 'lucide-react'
+import {
+  Database,
+  Download,
+  ExternalLink,
+  Images,
+  Info,
+  LibraryBig,
+  Palette,
+  RefreshCw,
+  Upload,
+} from 'lucide-react'
 import { useEffect, useRef, useState, type ReactNode } from 'react'
 import { Button } from '../components/ui/Button'
 import { Card } from '../components/ui/Card'
+import { FilterTabs } from '../components/ui/FilterTabs'
 import { LanguageSwitch } from '../components/ui/LanguageSwitch'
 import { useI18n } from '../i18n'
 import { BackupError, downloadLibraryBackup, parseLibraryBackup } from '../lib/backup'
@@ -43,21 +54,19 @@ function SettingRow({ label, description, value, action }: SettingRowProps) {
   )
 }
 
-interface SettingGroupProps {
-  title: string
-  icon: LucideIcon
-  children: ReactNode
-}
+type SettingsCategory = 'appearance' | 'library' | 'data' | 'about'
 
-function SettingGroup({ title, icon: Icon, children }: SettingGroupProps) {
-  return (
-    <section>
-      <h2 className="mb-2 flex items-center gap-2 px-1 font-display text-sm font-semibold text-ink">
-        <Icon className="size-4 text-muted" aria-hidden /> {title}
-      </h2>
-      <Card className="divide-y divide-line overflow-hidden">{children}</Card>
-    </section>
-  )
+const CATEGORY_STORAGE_KEY = 'solowatching:settings-category'
+const SETTINGS_CATEGORIES: readonly SettingsCategory[] = ['appearance', 'library', 'data', 'about']
+
+function initialCategory(): SettingsCategory {
+  try {
+    const saved = window.localStorage.getItem(CATEGORY_STORAGE_KEY)
+    if (SETTINGS_CATEGORIES.includes(saved as SettingsCategory)) return saved as SettingsCategory
+  } catch {
+    // localStorage may be unavailable in some private modes
+  }
+  return 'appearance'
 }
 
 interface SettingsProps {
@@ -88,6 +97,7 @@ type PostersStatus =
 
 export function Settings({ entries, onRestore, onSaveMany }: SettingsProps) {
   const { m } = useI18n()
+  const [category, setCategory] = useState<SettingsCategory>(initialCategory)
   const [persistence, setPersistence] = useState<PersistenceDisplay>('checking')
   const [requesting, setRequesting] = useState(false)
   const [declined, setDeclined] = useState(false)
@@ -116,6 +126,14 @@ export function Settings({ entries, onRestore, onSaveMany }: SettingsProps) {
     },
     [],
   )
+
+  useEffect(() => {
+    try {
+      window.localStorage.setItem(CATEGORY_STORAGE_KEY, category)
+    } catch {
+      // Category still switches for this session when storage is unavailable
+    }
+  }, [category])
 
   const backupErrorMessage = (error: unknown, fallback: string): string => {
     if (error instanceof BackupError) {
@@ -280,207 +298,247 @@ export function Settings({ entries, onRestore, onSaveMany }: SettingsProps) {
   const persistenceDescription =
     declined && persistence === 'best-effort' ? m.settings.persistentStorage.declined : persistenceInfo.description
 
-  return (
-    <div className="max-w-3xl space-y-5">
-      <SettingGroup title={m.settings.appearance} icon={Palette}>
-        <SettingRow
-          label={m.settings.language.label}
-          description={m.settings.language.description}
-          action={<LanguageSwitch />}
-        />
-        <SettingRow
-          label={m.settings.theme.label}
-          description={m.settings.theme.description}
-          value={m.settings.theme.value}
-        />
-        <SettingRow
-          label={m.settings.accent.label}
-          description={m.settings.accent.description}
-          value={m.settings.accent.value}
-        />
-      </SettingGroup>
+  const categoryOptions = [
+    { value: 'appearance' as const, label: m.settings.appearance, icon: Palette },
+    { value: 'library' as const, label: m.settings.library, icon: LibraryBig },
+    { value: 'data' as const, label: m.settings.dataAndStorage, icon: Database },
+    { value: 'about' as const, label: m.settings.about, icon: Info },
+  ]
 
-      <SettingGroup title={m.settings.dataAndStorage} icon={Database}>
-        <SettingRow
-          label={m.settings.storageLocation.label}
-          description={m.settings.storageLocation.description}
-          value={m.settings.storageLocation.value}
-        />
-        <SettingRow
-          label={m.settings.persistentStorage.label}
-          description={persistenceDescription}
-          value={persistenceInfo.label}
-          action={
-            persistence === 'best-effort' ? (
-              <Button variant="ghost" onClick={protectLibrary} disabled={requesting}>
-                {requesting ? m.settings.persistentStorage.requesting : m.settings.persistentStorage.protect}
-              </Button>
-            ) : undefined
-          }
-        />
-        <SettingRow
-          label={m.settings.backup.label}
-          description={
-            <>
-              {m.settings.backup.description}
-              {backup.state === 'saved' && (
-                <span role="status" className="mt-1 block text-emerald-300">
-                  {m.settings.backup.downloaded(backup.filename)}
-                </span>
-              )}
-              {backup.state === 'imported' && (
-                <span role="status" className="mt-1 block text-emerald-300">
-                  {m.settings.backup.imported(backup.count, backup.filename)}
-                </span>
-              )}
-              {backup.state === 'error' && (
-                <span role="alert" className="mt-1 block text-rose-300">
-                  {backup.message}
-                </span>
-              )}
-            </>
-          }
-          value={entries.length === 0 ? m.settings.backup.empty : m.common.count('titles', entries.length)}
-          action={
-            <>
+  return (
+    <div className="max-w-3xl space-y-4">
+      <FilterTabs
+        label={m.settings.categoriesLabel}
+        options={categoryOptions}
+        value={category}
+        onChange={setCategory}
+      />
+
+      {category === 'appearance' && (
+        <Card className="divide-y divide-line overflow-hidden">
+          <SettingRow
+            label={m.settings.language.label}
+            description={m.settings.language.description}
+            action={<LanguageSwitch />}
+          />
+          <SettingRow
+            label={m.settings.theme.label}
+            description={m.settings.theme.description}
+            value={m.settings.theme.value}
+          />
+          <SettingRow
+            label={m.settings.accent.label}
+            description={m.settings.accent.description}
+            value={m.settings.accent.value}
+          />
+        </Card>
+      )}
+
+      {category === 'library' && (
+        <Card className="divide-y divide-line overflow-hidden">
+          <SettingRow
+            label={m.settings.shikimori.label}
+            description={
+              <>
+                {m.settings.shikimori.description}
+                {shikimori.state === 'importing' && (
+                  <span role="status" className="mt-1 block text-muted">
+                    {shikimori.progress?.phase === 'posters' && (shikimori.progress.total ?? 0) > 0
+                      ? m.settings.shikimori.loadingPosters(
+                          shikimori.progress.done ?? 0,
+                          shikimori.progress.total ?? 0,
+                        )
+                      : m.settings.shikimori.loadingList}
+                  </span>
+                )}
+                {shikimori.state === 'imported' && (
+                  <span role="status" className="mt-1 block text-emerald-300">
+                    {m.settings.shikimori.imported(
+                      shikimori.total,
+                      shikimori.added,
+                      shikimori.updated,
+                      shikimori.skipped,
+                    )}
+                  </span>
+                )}
+                {shikimori.state === 'error' && (
+                  <span role="alert" className="mt-1 block text-rose-300">
+                    {m.settings.shikimori.errors[shikimori.code]}
+                  </span>
+                )}
+              </>
+            }
+            action={
+              <form
+                className="flex flex-wrap items-center justify-end gap-2"
+                onSubmit={(e) => {
+                  e.preventDefault()
+                  void importShikimori()
+                }}
+              >
+                <input
+                  type="text"
+                  value={shikimoriInput}
+                  onChange={(e) => setShikimoriInput(e.target.value)}
+                  placeholder={m.settings.shikimori.placeholder}
+                  aria-label={m.settings.shikimori.inputLabel}
+                  autoComplete="off"
+                  spellCheck={false}
+                  maxLength={200}
+                  disabled={dataBusy}
+                  className="h-9 w-52 rounded-lg border border-line bg-sidebar px-3 text-sm text-ink transition-[border-color,box-shadow,background-color] duration-200 ease-smooth placeholder:text-muted/60 hover:border-white/15 focus:border-primary/60 focus:outline-none focus:ring-2 focus:ring-primary/20 disabled:opacity-60"
+                />
+                <Button type="submit" variant="ghost" disabled={dataBusy}>
+                  <RefreshCw className={`size-4 ${shikimoriBusy ? 'animate-spin' : ''}`} aria-hidden />
+                  {shikimoriBusy ? m.settings.shikimori.importing : m.settings.shikimori.import}
+                </Button>
+              </form>
+            }
+          />
+          <SettingRow
+            label={m.settings.posters.label}
+            description={
+              <>
+                {m.settings.posters.description}
+                {posters.state === 'loading' && (
+                  <span role="status" className="mt-1 block text-muted">
+                    {posters.progress && posters.progress.total > 0
+                      ? m.settings.posters.progress(posters.progress.done, posters.progress.total)
+                      : m.settings.posters.loading}
+                  </span>
+                )}
+                {posters.state === 'done' && (
+                  <span role="status" className="mt-1 block text-emerald-300">
+                    {m.settings.posters.done(posters.found, posters.failed)}
+                  </span>
+                )}
+                {posters.state === 'error' && (
+                  <span role="alert" className="mt-1 block text-rose-300">
+                    {m.settings.posters.error}
+                  </span>
+                )}
+              </>
+            }
+            value={
+              entries.length === 0
+                ? m.settings.posters.empty
+                : missingPosters === 0
+                  ? m.settings.posters.allSet
+                  : m.settings.posters.missing(missingPosters)
+            }
+            action={
               <Button
                 variant="ghost"
-                onClick={saveBackup}
-                disabled={entries.length === 0 || backupBusy}
-                title={entries.length === 0 ? m.settings.backup.downloadDisabledHint : undefined}
+                onClick={() => void loadPosters()}
+                disabled={missingPosters === 0 || dataBusy}
               >
-                <Download className="size-4" aria-hidden />
-                {backup.state === 'saving' ? m.settings.backup.preparing : m.settings.backup.download}
+                <Images className="size-4" aria-hidden />
+                {postersBusy ? m.settings.posters.loading : m.settings.posters.load}
               </Button>
-              <Button variant="ghost" onClick={chooseBackupFile} disabled={backupBusy}>
-                <Upload className="size-4" aria-hidden />
-                {backup.state === 'importing' ? m.settings.backup.importing : m.settings.backup.import}
-              </Button>
-              <input
-                ref={fileRef}
-                type="file"
-                accept=".json,application/json"
-                className="hidden"
-                onChange={(e) => void importBackup(e.target.files?.[0])}
-              />
-            </>
-          }
-        />
-        <SettingRow
-          label={m.settings.shikimori.label}
-          description={
-            <>
-              {m.settings.shikimori.description}
-              {shikimori.state === 'importing' && (
-                <span role="status" className="mt-1 block text-muted">
-                  {shikimori.progress?.phase === 'posters' && (shikimori.progress.total ?? 0) > 0
-                    ? m.settings.shikimori.loadingPosters(
-                        shikimori.progress.done ?? 0,
-                        shikimori.progress.total ?? 0,
-                      )
-                    : m.settings.shikimori.loadingList}
-                </span>
-              )}
-              {shikimori.state === 'imported' && (
-                <span role="status" className="mt-1 block text-emerald-300">
-                  {m.settings.shikimori.imported(
-                    shikimori.total,
-                    shikimori.added,
-                    shikimori.updated,
-                    shikimori.skipped,
-                  )}
-                </span>
-              )}
-              {shikimori.state === 'error' && (
-                <span role="alert" className="mt-1 block text-rose-300">
-                  {m.settings.shikimori.errors[shikimori.code]}
-                </span>
-              )}
-            </>
-          }
-          action={
-            <form
-              className="flex flex-wrap items-center justify-end gap-2"
-              onSubmit={(e) => {
-                e.preventDefault()
-                void importShikimori()
-              }}
-            >
-              <input
-                type="text"
-                value={shikimoriInput}
-                onChange={(e) => setShikimoriInput(e.target.value)}
-                placeholder={m.settings.shikimori.placeholder}
-                aria-label={m.settings.shikimori.inputLabel}
-                autoComplete="off"
-                spellCheck={false}
-                maxLength={200}
-                disabled={dataBusy}
-                className="h-9 w-52 rounded-lg border border-line bg-sidebar px-3 text-sm text-ink transition-[border-color,box-shadow,background-color] duration-200 ease-smooth placeholder:text-muted/60 hover:border-white/15 focus:border-primary/60 focus:outline-none focus:ring-2 focus:ring-primary/20 disabled:opacity-60"
-              />
-              <Button type="submit" variant="ghost" disabled={dataBusy}>
-                <RefreshCw className={`size-4 ${shikimoriBusy ? 'animate-spin' : ''}`} aria-hidden />
-                {shikimoriBusy ? m.settings.shikimori.importing : m.settings.shikimori.import}
-              </Button>
-            </form>
-          }
-        />
-        <SettingRow
-          label={m.settings.posters.label}
-          description={
-            <>
-              {m.settings.posters.description}
-              {posters.state === 'loading' && (
-                <span role="status" className="mt-1 block text-muted">
-                  {posters.progress && posters.progress.total > 0
-                    ? m.settings.posters.progress(posters.progress.done, posters.progress.total)
-                    : m.settings.posters.loading}
-                </span>
-              )}
-              {posters.state === 'done' && (
-                <span role="status" className="mt-1 block text-emerald-300">
-                  {m.settings.posters.done(posters.found, posters.failed)}
-                </span>
-              )}
-              {posters.state === 'error' && (
-                <span role="alert" className="mt-1 block text-rose-300">
-                  {m.settings.posters.error}
-                </span>
-              )}
-            </>
-          }
-          value={
-            entries.length === 0
-              ? m.settings.posters.empty
-              : missingPosters === 0
-                ? m.settings.posters.allSet
-                : m.settings.posters.missing(missingPosters)
-          }
-          action={
-            <Button
-              variant="ghost"
-              onClick={() => void loadPosters()}
-              disabled={missingPosters === 0 || dataBusy}
-            >
-              <Images className="size-4" aria-hidden />
-              {postersBusy ? m.settings.posters.loading : m.settings.posters.load}
-            </Button>
-          }
-        />
-      </SettingGroup>
+            }
+          />
+        </Card>
+      )}
 
-      <SettingGroup title={m.settings.about} icon={Info}>
-        <SettingRow
-          label={m.settings.version.label}
-          description={m.settings.version.description}
-          value={m.settings.version.value}
-        />
-        <SettingRow
-          label={m.settings.account.label}
-          description={m.settings.account.description}
-          value={m.settings.account.value}
-        />
-      </SettingGroup>
+      {category === 'data' && (
+        <Card className="divide-y divide-line overflow-hidden">
+          <SettingRow
+            label={m.settings.storageLocation.label}
+            description={m.settings.storageLocation.description}
+            value={m.settings.storageLocation.value}
+          />
+          <SettingRow
+            label={m.settings.persistentStorage.label}
+            description={persistenceDescription}
+            value={persistenceInfo.label}
+            action={
+              persistence === 'best-effort' ? (
+                <Button variant="ghost" onClick={protectLibrary} disabled={requesting}>
+                  {requesting ? m.settings.persistentStorage.requesting : m.settings.persistentStorage.protect}
+                </Button>
+              ) : undefined
+            }
+          />
+          <SettingRow
+            label={m.settings.backup.label}
+            description={
+              <>
+                {m.settings.backup.description}
+                {backup.state === 'saved' && (
+                  <span role="status" className="mt-1 block text-emerald-300">
+                    {m.settings.backup.downloaded(backup.filename)}
+                  </span>
+                )}
+                {backup.state === 'imported' && (
+                  <span role="status" className="mt-1 block text-emerald-300">
+                    {m.settings.backup.imported(backup.count, backup.filename)}
+                  </span>
+                )}
+                {backup.state === 'error' && (
+                  <span role="alert" className="mt-1 block text-rose-300">
+                    {backup.message}
+                  </span>
+                )}
+              </>
+            }
+            value={entries.length === 0 ? m.settings.backup.empty : m.common.count('titles', entries.length)}
+            action={
+              <>
+                <Button
+                  variant="ghost"
+                  onClick={saveBackup}
+                  disabled={entries.length === 0 || backupBusy}
+                  title={entries.length === 0 ? m.settings.backup.downloadDisabledHint : undefined}
+                >
+                  <Download className="size-4" aria-hidden />
+                  {backup.state === 'saving' ? m.settings.backup.preparing : m.settings.backup.download}
+                </Button>
+                <Button variant="ghost" onClick={chooseBackupFile} disabled={backupBusy}>
+                  <Upload className="size-4" aria-hidden />
+                  {backup.state === 'importing' ? m.settings.backup.importing : m.settings.backup.import}
+                </Button>
+                <input
+                  ref={fileRef}
+                  type="file"
+                  accept=".json,application/json"
+                  className="hidden"
+                  onChange={(e) => void importBackup(e.target.files?.[0])}
+                />
+              </>
+            }
+          />
+        </Card>
+      )}
+
+      {category === 'about' && (
+        <Card className="divide-y divide-line overflow-hidden">
+          <SettingRow
+            label={m.settings.version.label}
+            description={m.settings.version.description}
+            value={m.settings.version.value}
+          />
+          <SettingRow
+            label={m.settings.account.label}
+            description={m.settings.account.description}
+            value={m.settings.account.value}
+          />
+          <SettingRow
+            label={m.settings.github.label}
+            description={m.settings.github.description}
+            action={
+              <a
+                href="https://github.com/SaNDROw8/solowatching"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex items-center justify-center gap-2 rounded-lg border border-line px-3.5 py-2 text-sm font-medium text-ink transition-[color,background-color,border-color,box-shadow,scale] duration-200 ease-smooth hover:border-white/15 hover:bg-white/[0.05] active:scale-[0.97] motion-reduce:active:scale-100"
+              >
+                <ExternalLink className="size-4" aria-hidden />
+                {m.settings.github.action}
+              </a>
+            }
+          />
+        </Card>
+      )}
     </div>
   )
 }
