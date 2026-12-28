@@ -92,12 +92,12 @@ interface ShikimoriAnime {
 }
 
 const searchShikimori: SearchFn = async (query, signal) => {
-  const url = `https://shikimori.one/api/animes?search=${encodeURIComponent(query)}&limit=5`
+  const url = `https://shikimori.io/api/animes?search=${encodeURIComponent(query)}&limit=5`
   const data = await fetchJson<ShikimoriAnime[]>(url, signal)
   if (!Array.isArray(data)) return []
   const candidates: Candidate[] = []
   for (const anime of data) {
-    const imageUrl = absoluteUrl(anime.image?.original ?? anime.image?.preview, 'https://shikimori.one')
+    const imageUrl = absoluteUrl(anime.image?.original ?? anime.image?.preview, 'https://shikimori.io')
     if (imageUrl) candidates.push({ source: 'shikimori', imageUrl })
   }
   return candidates

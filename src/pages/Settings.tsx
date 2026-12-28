@@ -1,10 +1,16 @@
-import { Database, Download, Info, Palette, Upload, type LucideIcon } from 'lucide-react'
+import { Database, Download, Info, Palette, RefreshCw, Upload, type LucideIcon } from 'lucide-react'
 import { useEffect, useRef, useState, type ReactNode } from 'react'
 import { Button } from '../components/ui/Button'
 import { Card } from '../components/ui/Card'
 import { LanguageSwitch } from '../components/ui/LanguageSwitch'
 import { useI18n } from '../i18n'
 import { BackupError, downloadLibraryBackup, parseLibraryBackup } from '../lib/backup'
+import {
+  importFromShikimori,
+  ShikimoriImportError,
+  type ShikimoriImportErrorCode,
+  type ShikimoriImportProgress,
+} from '../lib/shikimoriImport'
 import { getStoragePersistence, requestPersistentStorage, type StoragePersistence } from '../lib/storage'
 import type { MediaEntry } from '../media'
 
@@ -56,6 +62,7 @@ function SettingGroup({ title, icon: Icon, children }: SettingGroupProps) {
 interface SettingsProps {
   entries: MediaEntry[]
   onRestore: (entries: MediaEntry[]) => Promise<void>
+  onSaveMany: (entries: MediaEntry[]) => Promise<void>
 }
 
 type BackupStatus =
@@ -66,13 +73,22 @@ type BackupStatus =
   | { state: 'imported'; count: number; filename: string }
   | { state: 'error'; message: string }
 
-export function Settings({ entries, onRestore }: SettingsProps) {
+type ShikimoriStatus =
+  | { state: 'idle' }
+  | { state: 'importing'; progress?: ShikimoriImportProgress }
+  | { state: 'imported'; total: number; added: number; updated: number; skipped: number }
+  | { state: 'error'; code: ShikimoriImportErrorCode | 'saveFailed' }
+
+export function Settings({ entries, onRestore, onSaveMany }: SettingsProps) {
   const { m } = useI18n()
   const [persistence, setPersistence] = useState<PersistenceDisplay>('checking')
   const [requesting, setRequesting] = useState(false)
   const [declined, setDeclined] = useState(false)
   const [backup, setBackup] = useState<BackupStatus>({ state: 'idle' })
+  const [shikimoriInput, setShikimoriInput] = useState('')
+  const [shikimori, setShikimori] = useState<ShikimoriStatus>({ state: 'idle' })
   const fileRef = useRef<HTMLInputElement>(null)
+  const shikimoriAbortRef = useRef<AbortController | undefined>(undefined)
 
   useEffect(() => {
     let cancelled = false
@@ -83,6 +99,8 @@ export function Settings({ entries, onRestore }: SettingsProps) {
       cancelled = true
     }
   }, [])
+
+  useEffect(() => () => shikimoriAbortRef.current?.abort(), [])
 
   const backupErrorMessage = (error: unknown, fallback: string): string => {
     if (error instanceof BackupError) {
@@ -165,7 +183,52 @@ export function Settings({ entries, onRestore }: SettingsProps) {
     }
   }
 
+  const importShikimori = async () => {
+    const controller = new AbortController()
+    shikimoriAbortRef.current?.abort()
+    shikimoriAbortRef.current = controller
+    setShikimori({ state: 'importing', progress: { phase: 'list' } })
+    try {
+      const result = await importFromShikimori(shikimoriInput, entries, {
+        signal: controller.signal,
+        onProgress: (progress) => {
+          if (controller.signal.aborted) return
+          setShikimori((current) => (current.state === 'importing' ? { state: 'importing', progress } : current))
+        },
+      })
+      if (controller.signal.aborted) return
+      if (result.upserts.length > 0) {
+        try {
+          await onSaveMany(result.upserts)
+        } catch {
+          setShikimori({ state: 'error', code: 'saveFailed' })
+          return
+        }
+      }
+      if (controller.signal.aborted) return
+      setShikimori({
+        state: 'imported',
+        total: result.added + result.updated + result.skipped,
+        added: result.added,
+        updated: result.updated,
+        skipped: result.skipped,
+      })
+    } catch (error) {
+      if (controller.signal.aborted) return
+      if (error instanceof ShikimoriImportError) {
+        setShikimori({ state: 'error', code: error.code })
+      } else if (error instanceof DOMException && error.name === 'AbortError') {
+        return
+      } else {
+        setShikimori({ state: 'error', code: 'network' })
+      }
+    } finally {
+      if (shikimoriAbortRef.current === controller) shikimoriAbortRef.current = undefined
+    }
+  }
+
   const backupBusy = backup.state === 'saving' || backup.state === 'importing'
+  const shikimoriBusy = shikimori.state === 'importing'
 
   const persistenceInfo = m.settings.persistentStorage.states[persistence]
   const persistenceDescription =
@@ -255,6 +318,65 @@ export function Settings({ entries, onRestore }: SettingsProps) {
                 onChange={(e) => void importBackup(e.target.files?.[0])}
               />
             </>
+          }
+        />
+        <SettingRow
+          label={m.settings.shikimori.label}
+          description={
+            <>
+              {m.settings.shikimori.description}
+              {shikimori.state === 'importing' && (
+                <span role="status" className="mt-1 block text-muted">
+                  {shikimori.progress?.phase === 'posters' && (shikimori.progress.total ?? 0) > 0
+                    ? m.settings.shikimori.loadingPosters(
+                        shikimori.progress.done ?? 0,
+                        shikimori.progress.total ?? 0,
+                      )
+                    : m.settings.shikimori.loadingList}
+                </span>
+              )}
+              {shikimori.state === 'imported' && (
+                <span role="status" className="mt-1 block text-emerald-300">
+                  {m.settings.shikimori.imported(
+                    shikimori.total,
+                    shikimori.added,
+                    shikimori.updated,
+                    shikimori.skipped,
+                  )}
+                </span>
+              )}
+              {shikimori.state === 'error' && (
+                <span role="alert" className="mt-1 block text-rose-300">
+                  {m.settings.shikimori.errors[shikimori.code]}
+                </span>
+              )}
+            </>
+          }
+          action={
+            <form
+              className="flex flex-wrap items-center justify-end gap-2"
+              onSubmit={(e) => {
+                e.preventDefault()
+                void importShikimori()
+              }}
+            >
+              <input
+                type="text"
+                value={shikimoriInput}
+                onChange={(e) => setShikimoriInput(e.target.value)}
+                placeholder={m.settings.shikimori.placeholder}
+                aria-label={m.settings.shikimori.inputLabel}
+                autoComplete="off"
+                spellCheck={false}
+                maxLength={200}
+                disabled={shikimoriBusy}
+                className="h-9 w-52 rounded-lg border border-line bg-sidebar px-3 text-sm text-ink transition-[border-color,box-shadow,background-color] duration-200 ease-smooth placeholder:text-muted/60 hover:border-white/15 focus:border-primary/60 focus:outline-none focus:ring-2 focus:ring-primary/20 disabled:opacity-60"
+              />
+              <Button type="submit" variant="ghost" disabled={shikimoriBusy}>
+                <RefreshCw className={`size-4 ${shikimoriBusy ? 'animate-spin' : ''}`} aria-hidden />
+                {shikimoriBusy ? m.settings.shikimori.importing : m.settings.shikimori.import}
+              </Button>
+            </form>
           }
         />
       </SettingGroup>

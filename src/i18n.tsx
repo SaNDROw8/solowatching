@@ -253,6 +253,29 @@ const en = {
         unreadablePoster: 'Could not read the poster image.',
       },
     },
+    shikimori: {
+      label: 'Import from Shikimori',
+      description:
+        'Import your anime list by Shikimori nickname or profile link. New titles are added, earlier imports are updated, and your movies, TV series, favorites and notes stay as they are.',
+      placeholder: 'Nickname or profile link',
+      inputLabel: 'Shikimori nickname or profile link',
+      import: 'Import',
+      importing: 'Importing…',
+      loadingList: 'Loading your Shikimori list…',
+      loadingPosters: (done: number, total: number) => `Loading posters (${done} of ${total})…`,
+      imported: (total: number, added: number, updated: number, skipped: number) =>
+        `Imported ${enCount('anime', total)}: ${added} added, ${updated} updated${
+          skipped > 0 ? `, ${skipped} already in your library` : ''
+        }.`,
+      errors: {
+        invalidProfile: 'Enter a Shikimori nickname or a link to your profile.',
+        notFound: 'Shikimori profile not found. Check the nickname or link.',
+        empty: 'There are no anime in this Shikimori profile.',
+        network: 'Couldn’t reach Shikimori. Check your connection and try again.',
+        invalidResponse: 'Shikimori returned an unexpected response. Try again later.',
+        saveFailed: 'Your changes could not be saved in this browser. Please try again.',
+      },
+    },
     about: 'About',
     version: {
       label: 'Version',
@@ -498,6 +521,29 @@ const ru: Messages = {
         invalidEntry: (index: number) => `Запись ${index} в резервной копии повреждена.`,
         invalidPoster: 'Изображение обложки в резервной копии повреждено.',
         unreadablePoster: 'Не удалось прочитать изображение обложки.',
+      },
+    },
+    shikimori: {
+      label: 'Импорт из Shikimori',
+      description:
+        'Импортируйте список аниме по нику или ссылке на профиль Shikimori. Новые тайтлы добавятся, ранее импортированные обновятся, а фильмы, сериалы, избранное и заметки сохранятся.',
+      placeholder: 'Ник или ссылка на профиль',
+      inputLabel: 'Ник или ссылка на профиль Shikimori',
+      import: 'Импортировать',
+      importing: 'Импорт…',
+      loadingList: 'Загружаем список из Shikimori…',
+      loadingPosters: (done: number, total: number) => `Загружаем обложки (${done} из ${total})…`,
+      imported: (total: number, added: number, updated: number, skipped: number) =>
+        `Импортировано ${ruCount('anime', total)}: добавлено ${added}, обновлено ${updated}${
+          skipped > 0 ? `, уже было в библиотеке ${skipped}` : ''
+        }.`,
+      errors: {
+        invalidProfile: 'Укажите ник Shikimori или ссылку на профиль.',
+        notFound: 'Профиль Shikimori не найден. Проверьте ник или ссылку.',
+        empty: 'В этом профиле Shikimori нет аниме.',
+        network: 'Не удалось связаться с Shikimori. Проверьте подключение и попробуйте ещё раз.',
+        invalidResponse: 'Shikimori вернул неожиданный ответ. Попробуйте позже.',
+        saveFailed: 'Не удалось сохранить изменения в этом браузере. Попробуйте ещё раз.',
       },
     },
     about: 'О приложении',

@@ -29,9 +29,13 @@ interface PageContext {
   openAdd: (type?: MediaType) => void
   openEdit: (entry: MediaEntry) => void
   restore: (entries: MediaEntry[]) => Promise<void>
+  saveMany: (entries: MediaEntry[]) => Promise<void>
 }
 
-function renderPage(page: NavItem, { entries, search, hash, navigate, openAdd, openEdit, restore }: PageContext) {
+function renderPage(
+  page: NavItem,
+  { entries, search, hash, navigate, openAdd, openEdit, restore, saveMany }: PageContext,
+) {
   switch (page.id) {
     case 'dashboard':
       return <Dashboard entries={entries} onNavigate={navigate} onAdd={() => openAdd()} onOpen={openEdit} />
@@ -53,7 +57,7 @@ function renderPage(page: NavItem, { entries, search, hash, navigate, openAdd, o
     case 'statistics':
       return <Statistics />
     case 'settings':
-      return <Settings entries={entries} onRestore={restore} />
+      return <Settings entries={entries} onRestore={restore} onSaveMany={saveMany} />
   }
 }
 
@@ -96,8 +100,9 @@ export default function App() {
         openAdd,
         openEdit,
         restore: library.restore,
+        saveMany: library.saveMany,
       }),
-    [page, library.entries, library.restore, deferredSearch, hash, navigate, openAdd, openEdit],
+    [page, library.entries, library.restore, library.saveMany, deferredSearch, hash, navigate, openAdd, openEdit],
   )
 
   return (

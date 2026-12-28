@@ -54,6 +54,20 @@ export async function deleteMedia(id: string): Promise<void> {
   await run('readwrite', (store) => store.delete(id))
 }
 
+/** Writes several entries atomically (used by Shikimori import). */
+export async function putManyMedia(entries: MediaEntry[]): Promise<void> {
+  if (entries.length === 0) return
+  const db = await openDb()
+  await new Promise<void>((resolve, reject) => {
+    const tx = db.transaction(STORE, 'readwrite')
+    const store = tx.objectStore(STORE)
+    for (const entry of entries) store.put(entry)
+    tx.oncomplete = () => resolve()
+    tx.onerror = () => reject(tx.error ?? new Error('The changes could not be saved.'))
+    tx.onabort = () => reject(tx.error ?? new Error('The changes were cancelled.'))
+  })
+}
+
 /** Replaces the whole library in one transaction (used when restoring a backup). */
 export async function replaceAllMedia(entries: MediaEntry[]): Promise<void> {
   const db = await openDb()

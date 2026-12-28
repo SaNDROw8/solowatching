@@ -14,6 +14,7 @@ It is not a streaming service: you cannot watch anything inside the app.
 - **See what's next** — the home page shows recently added titles, what you are currently watching with your progress, your favorites, and quick totals.
 - **Find any title fast** — filter your library by category or status, or search by name.
 - **Keep your library private** — everything is saved only in your own browser. There is no account, no sign-up, and your list is never sent anywhere.
+- **Import from Shikimori** — bring your anime list from a Shikimori profile by nickname or link, with statuses, ratings, progress and posters.
 - **Protect your list** — save a backup of your whole library, including posters, and load it again later or in another browser.
 - **Use it in English or Russian** — switch languages at any time in the sidebar or Settings.
 - **Nice to use on any screen** — a clean, dark layout built around posters, with gentle animations and support for people who prefer less motion.
