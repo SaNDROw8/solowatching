@@ -7,6 +7,7 @@ import {
   LibraryBig,
   Palette,
   RefreshCw,
+  Trash2,
   Upload,
 } from 'lucide-react'
 import { useEffect, useRef, useState, type ReactNode } from 'react'
@@ -75,6 +76,7 @@ function initialCategory(): SettingsCategory {
 interface SettingsProps {
   entries: MediaEntry[]
   onRestore: (entries: MediaEntry[]) => Promise<void>
+  onClear: () => Promise<void>
   onSaveMany: (entries: MediaEntry[]) => Promise<void>
 }
 
@@ -98,7 +100,9 @@ type PostersStatus =
   | { state: 'done'; found: number; failed: number }
   | { state: 'error' }
 
-export function Settings({ entries, onRestore, onSaveMany }: SettingsProps) {
+type ClearStatus = { state: 'idle' } | { state: 'clearing' } | { state: 'cleared' } | { state: 'error' }
+
+export function Settings({ entries, onRestore, onClear, onSaveMany }: SettingsProps) {
   const { m } = useI18n()
   const { theme, setTheme } = useTheme()
   const newYear = theme === 'new-year'
@@ -111,6 +115,7 @@ export function Settings({ entries, onRestore, onSaveMany }: SettingsProps) {
   const [shikimori, setShikimori] = useState<ShikimoriStatus>({ state: 'idle' })
   const [posters, setPosters] = useState<PostersStatus>({ state: 'idle' })
   const [hdPosters, setHdPosters] = useState(() => readPosterQuality() === 'hd')
+  const [clear, setClear] = useState<ClearStatus>({ state: 'idle' })
   const fileRef = useRef<HTMLInputElement>(null)
   const shikimoriAbortRef = useRef<AbortController | undefined>(undefined)
   const postersAbortRef = useRef<AbortController | undefined>(undefined)
@@ -296,10 +301,24 @@ export function Settings({ entries, onRestore, onSaveMany }: SettingsProps) {
     }
   }
 
-  const backupBusy = backup.state === 'saving' || backup.state === 'importing'
+  const clearLibrary = async () => {
+    if (entries.length === 0) return
+    const confirmed = window.confirm(m.settings.clearLibrary.confirm(entries.length))
+    if (!confirmed) return
+    setClear({ state: 'clearing' })
+    try {
+      await onClear()
+      setClear({ state: 'cleared' })
+    } catch {
+      setClear({ state: 'error' })
+    }
+  }
+
+  const clearing = clear.state === 'clearing'
+  const backupBusy = backup.state === 'saving' || backup.state === 'importing' || clearing
   const shikimoriBusy = shikimori.state === 'importing'
   const postersBusy = posters.state === 'loading'
-  const dataBusy = shikimoriBusy || postersBusy
+  const dataBusy = shikimoriBusy || postersBusy || clearing
   const missingPosters = entries.filter((entry) => !entry.poster).length
 
   const persistenceInfo = m.settings.persistentStorage.states[persistence]
@@ -538,6 +557,34 @@ export function Settings({ entries, onRestore, onSaveMany }: SettingsProps) {
                   onChange={(e) => void importBackup(e.target.files?.[0])}
                 />
               </>
+            }
+          />
+          <SettingRow
+            label={m.settings.clearLibrary.label}
+            description={
+              <>
+                {m.settings.clearLibrary.description}
+                {clear.state === 'cleared' && entries.length === 0 && (
+                  <span role="status" className="mt-1 block text-emerald-300">
+                    {m.settings.clearLibrary.cleared}
+                  </span>
+                )}
+                {clear.state === 'error' && (
+                  <span role="alert" className="mt-1 block text-rose-300">
+                    {m.settings.clearLibrary.error}
+                  </span>
+                )}
+              </>
+            }
+            action={
+              <Button
+                variant="danger"
+                onClick={() => void clearLibrary()}
+                disabled={entries.length === 0 || backupBusy || dataBusy}
+              >
+                <Trash2 className="size-4" aria-hidden />
+                {clearing ? m.settings.clearLibrary.clearing : m.settings.clearLibrary.action}
+              </Button>
             }
           />
         </Card>
