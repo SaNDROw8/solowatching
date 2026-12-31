@@ -10,6 +10,7 @@ import {
   type MediaType,
 } from '../../media'
 import { findPoster, POSTER_SOURCE_LABELS, type PosterSource } from '../../lib/posterSearch'
+import { readPosterQuality } from '../../lib/posterQuality'
 import { Button } from '../ui/Button'
 import { Poster } from './Poster'
 
@@ -126,7 +127,7 @@ export function MediaFormDialog({ entry, defaultType, onSave, onDelete, onClose 
     const controller = new AbortController()
     setLookup({ status: 'searching' })
     const timer = window.setTimeout(() => {
-      findPoster(draft.type, trimmedTitle, controller.signal)
+      findPoster(draft.type, trimmedTitle, controller.signal, readPosterQuality())
         .then((result) => {
           if (controller.signal.aborted) return
           if (result.status === 'found') {

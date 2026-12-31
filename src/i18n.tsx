@@ -293,6 +293,12 @@ const en = {
         saveFailed: 'Your changes could not be saved in this browser. Please try again.',
       },
     },
+    hdPosters: {
+      label: 'HD posters',
+      description:
+        'Download posters in higher resolution when the source has them: larger Wikipedia images and original Shikimori artwork. Existing posters stay as they are.',
+      toggleLabel: 'HD posters',
+    },
     posters: {
       label: 'Posters',
       description:
@@ -602,6 +608,12 @@ const ru: Messages = {
         invalidResponse: 'Shikimori вернул неожиданный ответ. Попробуйте позже.',
         saveFailed: 'Не удалось сохранить изменения в этом браузере. Попробуйте ещё раз.',
       },
+    },
+    hdPosters: {
+      label: 'Обложки в HD',
+      description:
+        'Загружать обложки в более высоком разрешении, когда источник это позволяет: увеличенные изображения Wikipedia и оригиналы Shikimori. Уже загруженные обложки не изменяются.',
+      toggleLabel: 'Обложки в HD',
     },
     posters: {
       label: 'Обложки',

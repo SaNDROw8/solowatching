@@ -1,4 +1,5 @@
 import type { MediaType } from '../media'
+import type { PosterQuality } from './posterQuality'
 import { SHIKIMORI_BASE, toShikimoriImageUrl } from './shikimori'
 
 /**
@@ -28,7 +29,7 @@ interface Candidate {
   imageUrl: string
 }
 
-type SearchFn = (query: string, signal: AbortSignal) => Promise<Candidate[]>
+type SearchFn = (query: string, signal: AbortSignal, quality: PosterQuality) => Promise<Candidate[]>
 
 function abortError() {
   return new DOMException('The operation was aborted.', 'AbortError')
@@ -92,14 +93,23 @@ interface ShikimoriAnime {
   image?: { original?: string; preview?: string }
 }
 
-const searchShikimori: SearchFn = async (query, signal) => {
+const searchShikimori: SearchFn = async (query, signal, quality) => {
   const url = `${SHIKIMORI_BASE}/api/animes?search=${encodeURIComponent(query)}&limit=5`
   const data = await fetchJson<ShikimoriAnime[]>(url, signal)
   if (!Array.isArray(data)) return []
   const candidates: Candidate[] = []
   for (const anime of data) {
-    const imageUrl = toShikimoriImageUrl(anime.image?.original ?? anime.image?.preview)
-    if (imageUrl) candidates.push({ source: 'shikimori', imageUrl })
+    const variants =
+      quality === 'hd'
+        ? [anime.image?.original, anime.image?.preview]
+        : [anime.image?.preview, anime.image?.original]
+    const seen = new Set<string>()
+    for (const variant of variants) {
+      const imageUrl = toShikimoriImageUrl(variant)
+      if (!imageUrl || seen.has(imageUrl)) continue
+      seen.add(imageUrl)
+      candidates.push({ source: 'shikimori', imageUrl })
+    }
   }
   return candidates
 }
@@ -186,10 +196,29 @@ function wikiQueries(type: WikiMediaType, lang: 'ru' | 'en', query: string): str
   return type === 'anime' ? [query, `${query} ${keyword}`] : [`${query} ${keyword}`, query]
 }
 
+/** Width requested for Wikipedia posters in HD mode; the original is kept when smaller or unscaled. */
+const WIKIPEDIA_HD_WIDTH = 960
+
+function wikipediaImageUrl(src: string | undefined, base: string, quality: PosterQuality): string | undefined {
+  const url = absoluteUrl(src, base)
+  if (!url || quality !== 'hd') return url
+  try {
+    const parsed = new URL(url)
+    if (parsed.pathname.includes('/thumb/')) {
+      parsed.pathname = parsed.pathname.replace(/\/\d+px-([^/]+)$/, `/${WIKIPEDIA_HD_WIDTH}px-$1`)
+      parsed.search = ''
+    }
+    return parsed.href
+  } catch {
+    return url
+  }
+}
+
 async function searchWikipediaLang(
   lang: 'ru' | 'en',
   type: WikiMediaType,
   query: string,
+  quality: PosterQuality,
   signal: AbortSignal,
 ): Promise<Candidate[]> {
   const triedPages = new Set<string>()
@@ -257,7 +286,11 @@ async function searchWikipediaLang(
       // Avoid picking a random page (e.g. a song or a person) that happens to have an infobox image.
       if (!WIKI_MARKERS[type].test(infobox.textContent ?? '')) continue
       const image = infobox.querySelector('img')
-      const imageUrl = absoluteUrl(image?.getAttribute('src') ?? undefined, `https://${lang}.wikipedia.org`)
+      const imageUrl = wikipediaImageUrl(
+        image?.getAttribute('src') ?? undefined,
+        `https://${lang}.wikipedia.org`,
+        quality,
+      )
       if (imageUrl) return [{ source: 'wikipedia', imageUrl }]
     }
   }
@@ -267,14 +300,14 @@ async function searchWikipediaLang(
 }
 
 function searchWikipedia(type: WikiMediaType): SearchFn {
-  return async (query, signal) => {
+  return async (query, signal, quality) => {
     const languages: Array<'ru' | 'en'> = CYRILLIC.test(query) ? ['ru', 'en'] : ['en', 'ru']
     let lastError: unknown
     let gotResponse = false
     for (const lang of languages) {
       if (signal.aborted) throw abortError()
       try {
-        const candidates = await searchWikipediaLang(lang, type, query, signal)
+        const candidates = await searchWikipediaLang(lang, type, query, quality, signal)
         gotResponse = true
         if (candidates.length > 0) return candidates
       } catch (error) {
@@ -294,7 +327,12 @@ const PROVIDERS: Record<MediaType, SearchFn[]> = {
   movie: [searchWikipedia('movie')],
 }
 
-export async function findPoster(type: MediaType, query: string, signal: AbortSignal): Promise<PosterLookupResult> {
+export async function findPoster(
+  type: MediaType,
+  query: string,
+  signal: AbortSignal,
+  quality: PosterQuality = 'standard',
+): Promise<PosterLookupResult> {
   const trimmed = query.trim()
   if (trimmed.length < 2) return { status: 'empty' }
 
@@ -302,7 +340,7 @@ export async function findPoster(type: MediaType, query: string, signal: AbortSi
   for (const search of PROVIDERS[type]) {
     if (signal.aborted) throw abortError()
     try {
-      const candidates = await search(trimmed, signal)
+      const candidates = await search(trimmed, signal, quality)
       for (const candidate of candidates) {
         if (signal.aborted) throw abortError()
         const blob = await fetchPosterBlob(candidate.imageUrl, signal)
