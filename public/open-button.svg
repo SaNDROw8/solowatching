@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="800" height="144" viewBox="0 0 800 144" role="img" aria-label="Open SoloWatching">
+  <rect x="2" y="2" width="796" height="140" rx="40" fill="#9d9bf5" opacity="0.22"/>
+  <rect x="8" y="8" width="784" height="128" rx="34" fill="#9d9bf5"/>
+  <rect x="10" y="10" width="780" height="124" rx="32" fill="none" stroke="#c3c1ff" stroke-width="2"/>
+  <rect x="46" y="36" width="72" height="72" rx="19" fill="#0e0e11"/>
+  <path d="M68 55 L98 72 L68 89 Z" fill="#9d9bf5"/>
+  <text x="140" y="91" font-family="Segoe UI, Segoe UI Variable Display, -apple-system, BlinkMacSystemFont, Helvetica, Arial, sans-serif" font-size="56" font-weight="700" letter-spacing="-0.6" fill="#0e0e11">Open SoloWatching</text>
+  <path d="M706 72 H754 M733 53 L754 72 L733 91" fill="none" stroke="#0e0e11" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>

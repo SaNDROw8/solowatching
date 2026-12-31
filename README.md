@@ -6,7 +6,8 @@
 
 **Your personal watchlist for movies, TV series, and anime — all in one place.**
 
-<a href="https://sandrow8.github.io/solowatching/"><img src="https://img.shields.io/badge/Open%20SoloWatching-9d9bf5?style=for-the-badge&labelColor=0e0e11" alt="Open SoloWatching"></a>
+<a href="https://sandrow8.github.io/solowatching/"><img src="public/open-button.svg" alt="Open SoloWatching" width="800" height="144"></a>
+
 <img src="https://img.shields.io/badge/No%20account%20needed-6fc58f?style=for-the-badge&labelColor=0e0e11" alt="No account needed">
 <img src="https://img.shields.io/badge/Stored%20in%20your%20browser-6f9be6?style=for-the-badge&labelColor=0e0e11" alt="Stored in your browser">
 <img src="https://img.shields.io/badge/English%20%2F%20%D0%A0%D1%83%D1%81%D1%81%D0%BA%D0%B8%D0%B9-f2a65a?style=for-the-badge&labelColor=0e0e11" alt="English / Русский">
