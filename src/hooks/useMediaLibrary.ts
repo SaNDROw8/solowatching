@@ -48,6 +48,12 @@ export function useMediaLibrary() {
     setEntries([...restored].sort(byNewest))
   }, [])
 
+  const clear = useCallback(async () => {
+    void requestPersistentStorage()
+    await replaceAllMedia([])
+    setEntries([])
+  }, [])
+
   const saveMany = useCallback(async (toSave: MediaEntry[]) => {
     if (toSave.length === 0) return
     void requestPersistentStorage()
@@ -60,7 +66,7 @@ export function useMediaLibrary() {
   }, [])
 
   return useMemo(
-    () => ({ entries, status, save, remove, restore, saveMany }),
-    [entries, status, save, remove, restore, saveMany],
+    () => ({ entries, status, save, remove, restore, clear, saveMany }),
+    [entries, status, save, remove, restore, clear, saveMany],
   )
 }

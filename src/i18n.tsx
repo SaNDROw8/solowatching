@@ -270,6 +270,17 @@ const en = {
         unreadablePoster: 'Could not read the poster image.',
       },
     },
+    clearLibrary: {
+      label: 'Clear library',
+      description:
+        'Remove every title, poster and note from this browser. This action cannot be undone — download a backup first if you want to keep your library.',
+      action: 'Clear library',
+      clearing: 'Clearing…',
+      confirm: (count: number) =>
+        `Permanently delete your entire library (${enCount('titles', count)}) and all its posters from this browser? This can’t be undone.`,
+      cleared: 'Your library has been cleared.',
+      error: 'Could not clear the library. Please try again.',
+    },
     shikimori: {
       label: 'Import from Shikimori',
       description:
@@ -585,6 +596,17 @@ const ru: Messages = {
         invalidPoster: 'Изображение обложки в резервной копии повреждено.',
         unreadablePoster: 'Не удалось прочитать изображение обложки.',
       },
+    },
+    clearLibrary: {
+      label: 'Очистить библиотеку',
+      description:
+        'Удалить все тайтлы, обложки и заметки из этого браузера. Это действие нельзя отменить — сначала скачайте резервную копию, если хотите сохранить библиотеку.',
+      action: 'Очистить библиотеку',
+      clearing: 'Очищаем…',
+      confirm: (count: number) =>
+        `Полностью удалить всю библиотеку (${ruCount('titles', count)}) и все обложки из этого браузера? Это действие нельзя отменить.`,
+      cleared: 'Библиотека очищена.',
+      error: 'Не удалось очистить библиотеку. Попробуйте ещё раз.',
     },
     shikimori: {
       label: 'Импорт из Shikimori',

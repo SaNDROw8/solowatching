@@ -30,12 +30,13 @@ interface PageContext {
   openAdd: (type?: MediaType) => void
   openEdit: (entry: MediaEntry) => void
   restore: (entries: MediaEntry[]) => Promise<void>
+  clear: () => Promise<void>
   saveMany: (entries: MediaEntry[]) => Promise<void>
 }
 
 function renderPage(
   page: NavItem,
-  { entries, search, hash, navigate, openAdd, openEdit, restore, saveMany }: PageContext,
+  { entries, search, hash, navigate, openAdd, openEdit, restore, clear, saveMany }: PageContext,
 ) {
   switch (page.id) {
     case 'dashboard':
@@ -58,7 +59,7 @@ function renderPage(
     case 'statistics':
       return <Statistics />
     case 'settings':
-      return <Settings entries={entries} onRestore={restore} onSaveMany={saveMany} />
+      return <Settings entries={entries} onRestore={restore} onClear={clear} onSaveMany={saveMany} />
   }
 }
 
@@ -101,9 +102,10 @@ export default function App() {
         openAdd,
         openEdit,
         restore: library.restore,
+        clear: library.clear,
         saveMany: library.saveMany,
       }),
-    [page, library.entries, library.restore, library.saveMany, deferredSearch, hash, navigate, openAdd, openEdit],
+    [page, library.entries, library.restore, library.clear, library.saveMany, deferredSearch, hash, navigate, openAdd, openEdit],
   )
 
   return (
