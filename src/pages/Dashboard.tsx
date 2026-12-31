@@ -36,7 +36,7 @@ function ContinueCard({ entry, onOpen }: { entry: MediaEntry; onOpen: (entry: Me
       type="button"
       onClick={() => onOpen(entry)}
       aria-label={m.common.editAria(entry.title)}
-      className="group card-motion relative flex w-full translate-y-0 scale-100 items-center gap-3.5 rounded-xl border border-transparent bg-card p-3 text-left hover:z-10 hover:-translate-y-0.5 hover:scale-[1.01] hover:border-primary/45 hover:bg-primary/[0.06] hover:shadow-[0_12px_28px_-14px_rgba(157,155,245,0.5)] focus-visible:z-10 focus-visible:-translate-y-0.5 focus-visible:scale-[1.01] focus-visible:border-primary/45 focus-visible:shadow-[0_12px_28px_-14px_rgba(157,155,245,0.5)] motion-reduce:hover:translate-y-0 motion-reduce:hover:scale-100 motion-reduce:focus-visible:translate-y-0 motion-reduce:focus-visible:scale-100 sm:gap-4 sm:p-4"
+      className="group card-motion relative flex w-full translate-y-0 scale-100 items-center gap-3.5 rounded-xl border border-transparent bg-card p-3 text-left hover:z-10 hover:-translate-y-0.5 hover:scale-[1.01] hover:border-primary/45 hover:bg-primary/[0.06] hover:shadow-[0_12px_28px_-14px_var(--primary-glow-sm)] focus-visible:z-10 focus-visible:-translate-y-0.5 focus-visible:scale-[1.01] focus-visible:border-primary/45 focus-visible:shadow-[0_12px_28px_-14px_var(--primary-glow-sm)] motion-reduce:hover:translate-y-0 motion-reduce:hover:scale-100 motion-reduce:focus-visible:translate-y-0 motion-reduce:focus-visible:scale-100 sm:gap-4 sm:p-4"
     >
       <Poster
         poster={entry.poster}
@@ -106,7 +106,7 @@ export function Dashboard({ entries, onNavigate, onAdd, onOpen }: DashboardProps
 
   const sectionHeading = (title: string) => (
     <h2 className="flex items-center gap-2.5 font-display text-lg font-semibold tracking-tight text-ink">
-      <span className="h-4 w-1 rounded-full bg-primary/70" aria-hidden />
+      <span className="section-accent-bar h-4 w-1 rounded-full bg-primary/70" aria-hidden />
       {title}
     </h2>
   )
@@ -129,7 +129,7 @@ export function Dashboard({ entries, onNavigate, onAdd, onOpen }: DashboardProps
   )
 
   return (
-    <div className="space-y-10">
+    <div className="dashboard-sections space-y-10">
       <section className="flex flex-col gap-5 sm:flex-row sm:items-end sm:justify-between">
         <div className="max-w-xl space-y-2">
           <h2 className="font-display text-3xl font-semibold tracking-tight text-ink sm:text-4xl">

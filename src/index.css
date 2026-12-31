@@ -25,6 +25,34 @@
   --animate-rise: rise-in 220ms var(--ease-smooth) backwards;
 }
 
+:root {
+  --primary-glow-button: rgb(157 155 245 / 0.75);
+  --primary-glow-switch: rgb(157 155 245 / 0.75);
+  --primary-glow-tab: rgb(157 155 245 / 0.7);
+  --primary-glow-sm: rgb(157 155 245 / 0.5);
+  --primary-glow-md: rgb(157 155 245 / 0.55);
+}
+
+/* Temporary festive variant: strict soft slate background with gold + New Year colors */
+:root[data-theme='new-year'] {
+  --color-canvas: #121a23;
+  --color-sidebar: #151f2b;
+  --color-card: #1b2734;
+  --color-line: #2b3c4e;
+  --color-primary: #f2c66d;
+  --color-ink: #f3f7fb;
+  --color-muted: #9fb1c4;
+  --color-new-year-red: #e56b72;
+  --color-new-year-green: #6fc58f;
+  --color-new-year-blue: #6f9be6;
+  --color-new-year-sky: #7fd3ea;
+  --primary-glow-button: rgb(242 198 109 / 0.6);
+  --primary-glow-switch: rgb(242 198 109 / 0.6);
+  --primary-glow-tab: rgb(242 198 109 / 0.55);
+  --primary-glow-sm: rgb(242 198 109 / 0.4);
+  --primary-glow-md: rgb(242 198 109 / 0.45);
+}
+
 @keyframes page-enter {
   from {
     opacity: 0;
@@ -103,6 +131,23 @@
   }
 }
 
+@keyframes snowfall-fall {
+  0% {
+    opacity: 0;
+    transform: translate3d(0, -12vh, 0) rotate(0deg);
+  }
+  8% {
+    opacity: var(--snow-opacity);
+  }
+  88% {
+    opacity: var(--snow-opacity);
+  }
+  100% {
+    opacity: 0;
+    transform: translate3d(var(--snow-drift), 112vh, 0) rotate(360deg);
+  }
+}
+
 @layer base {
   html {
     color-scheme: dark;
@@ -110,6 +155,50 @@
 
   body {
     @apply bg-canvas font-sans text-ink antialiased;
+  }
+
+  .snowfall {
+    position: fixed;
+    inset: 0;
+    z-index: 50;
+    overflow: hidden;
+    pointer-events: none;
+  }
+
+  .new-year-ribbon {
+    position: fixed;
+    inset: 0 0 auto 0;
+    z-index: 55;
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    height: 3px;
+    pointer-events: none;
+  }
+
+  .new-year-ribbon > span:nth-child(1) {
+    background-color: var(--color-new-year-red);
+  }
+
+  .new-year-ribbon > span:nth-child(2) {
+    background-color: var(--color-new-year-green);
+  }
+
+  .new-year-ribbon > span:nth-child(3) {
+    background-color: var(--color-new-year-blue);
+  }
+
+  .new-year-ribbon > span:nth-child(4) {
+    background-color: var(--color-new-year-sky);
+  }
+
+  .snowflake {
+    position: absolute;
+    top: -12vh;
+    color: var(--snow-color, rgb(225 238 255));
+    line-height: 1;
+    text-shadow: 0 0 6px color-mix(in oklab, var(--snow-color, rgb(180 215 255)) 45%, transparent);
+    will-change: transform, opacity;
+    animation: snowfall-fall var(--snow-duration) linear var(--snow-delay) infinite;
   }
 
   ::selection {
@@ -209,6 +298,23 @@
   }
 }
 
+/* Festive heading accents on the Dashboard: red, green, blue and light blue */
+:root[data-theme='new-year'] .dashboard-sections > section:nth-of-type(2) .section-accent-bar {
+  background-color: var(--color-new-year-red);
+}
+
+:root[data-theme='new-year'] .dashboard-sections > section:nth-of-type(3) .section-accent-bar {
+  background-color: var(--color-new-year-green);
+}
+
+:root[data-theme='new-year'] .dashboard-sections > section:nth-of-type(4) .section-accent-bar {
+  background-color: var(--color-new-year-blue);
+}
+
+:root[data-theme='new-year'] .dashboard-sections > section:nth-of-type(5) .section-accent-bar {
+  background-color: var(--color-new-year-sky);
+}
+
 @media (prefers-reduced-motion: reduce) {
   /*
    * Keep gentle opacity fades and light/color transitions (useful feedback),
@@ -221,5 +327,9 @@
   .stagger-in > *,
   dialog[open]:not([data-closing='true']) {
     animation-name: fade-in !important;
+  }
+
+  .snowfall {
+    display: none;
   }
 }

@@ -17,6 +17,7 @@ It is not a streaming service: you cannot watch anything inside the app.
 - **Import from Shikimori** — bring your anime list from a Shikimori profile by nickname or link, with statuses, ratings, progress and posters.
 - **Protect your list** — save a backup of your whole library, including posters, and load it again later or in another browser.
 - **Use it in English or Russian** — switch languages at any time in the sidebar or Settings.
+- **Try the temporary New Year look** — turn on the New Year theme in Settings for a festive winter palette and rare falling snowflakes.
 - **Nice to use on any screen** — a clean, dark layout built around posters, with gentle animations and support for people who prefer less motion.
 
 ## Good to know

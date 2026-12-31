@@ -33,7 +33,7 @@ export function FilterTabs<T extends string>({ options, value, onChange, label }
             onClick={() => onChange(option.value)}
             className={`inline-flex items-center gap-1.5 rounded-lg px-2.5 py-1 text-[13px] font-medium leading-5 transition-[color,background-color,box-shadow,scale] duration-200 ease-smooth active:scale-[0.97] motion-reduce:active:scale-100 ${
               active
-                ? 'bg-primary/15 text-primary shadow-[0_2px_12px_-6px_rgba(157,155,245,0.7)] ring-1 ring-inset ring-primary/20'
+                ? 'bg-primary/15 text-primary shadow-[0_2px_12px_-6px_var(--primary-glow-tab)] ring-1 ring-inset ring-primary/20'
                 : 'text-muted hover:bg-white/[0.05] hover:text-ink'
             }`}
           >

@@ -23,7 +23,7 @@ export const MediaCard = memo(function MediaCard({ entry, onOpen }: MediaCardPro
       type="button"
       onClick={() => onOpen(entry)}
       aria-label={m.common.editAria(entry.title)}
-      className="group card-motion relative flex h-full translate-y-0 scale-100 flex-col overflow-hidden rounded-xl border border-line bg-card text-left hover:z-10 hover:-translate-y-1 hover:scale-[1.015] hover:border-primary/60 hover:shadow-[0_16px_36px_-14px_rgba(157,155,245,0.55)] focus-visible:z-10 focus-visible:-translate-y-1 focus-visible:scale-[1.015] focus-visible:border-primary/60 focus-visible:shadow-[0_16px_36px_-14px_rgba(157,155,245,0.55)] motion-reduce:hover:translate-y-0 motion-reduce:hover:scale-100 motion-reduce:focus-visible:translate-y-0 motion-reduce:focus-visible:scale-100"
+      className="group card-motion relative flex h-full translate-y-0 scale-100 flex-col overflow-hidden rounded-xl border border-line bg-card text-left hover:z-10 hover:-translate-y-1 hover:scale-[1.015] hover:border-primary/60 hover:shadow-[0_16px_36px_-14px_var(--primary-glow-md)] focus-visible:z-10 focus-visible:-translate-y-1 focus-visible:scale-[1.015] focus-visible:border-primary/60 focus-visible:shadow-[0_16px_36px_-14px_var(--primary-glow-md)] motion-reduce:hover:translate-y-0 motion-reduce:hover:scale-100 motion-reduce:focus-visible:translate-y-0 motion-reduce:focus-visible:scale-100"
     >
       <div className="relative">
         <Poster
