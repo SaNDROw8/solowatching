@@ -27,6 +27,11 @@ export function shikimoriPreviewUrl(animeId: number): string {
   return `${SHIKIMORI_CDN_BASE}/system/animes/preview/${animeId}.jpg`
 }
 
+/** Original, higher-resolution poster URL for a Shikimori anime ID. */
+export function shikimoriOriginalUrl(animeId: number): string {
+  return `${SHIKIMORI_CDN_BASE}/system/animes/original/${animeId}.jpg`
+}
+
 /** Extracts the Shikimori anime ID from an imported library entry ID. */
 export function shikimoriAnimeIdFromEntry(id: string): number | undefined {
   if (!id.startsWith(SHIKIMORI_ENTRY_PREFIX)) return undefined

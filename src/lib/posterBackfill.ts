@@ -1,7 +1,8 @@
 import type { MediaEntry } from '../media'
 import { fetchImageBlob } from './posterFetch'
+import { readPosterQuality, type PosterQuality } from './posterQuality'
 import { findPoster } from './posterSearch'
-import { shikimoriAnimeIdFromEntry, shikimoriPreviewUrl } from './shikimori'
+import { shikimoriAnimeIdFromEntry, shikimoriOriginalUrl, shikimoriPreviewUrl } from './shikimori'
 
 const CONCURRENCY = 4
 const BATCH_SIZE = 12
@@ -23,6 +24,7 @@ export interface PosterBackfillResult {
 
 export interface PosterBackfillOptions {
   signal: AbortSignal
+  quality?: PosterQuality
   onProgress?: (progress: PosterBackfillProgress) => void
   /** Called periodically with newly loaded posters so progress is saved as it goes. */
   onUpdate?: (entries: MediaEntry[]) => Promise<void> | void
@@ -32,15 +34,19 @@ function abortError() {
   return new DOMException('The operation was aborted.', 'AbortError')
 }
 
-async function resolvePoster(entry: MediaEntry, signal: AbortSignal): Promise<Blob | null> {
+async function resolvePoster(entry: MediaEntry, signal: AbortSignal, quality: PosterQuality): Promise<Blob | null> {
   const animeId = entry.type === 'anime' ? shikimoriAnimeIdFromEntry(entry.id) : undefined
   if (animeId !== undefined) {
+    if (quality === 'hd') {
+      const original = await fetchImageBlob(shikimoriOriginalUrl(animeId), signal, POSTER_TIMEOUT_MS)
+      if (original) return original
+    }
     const direct = await fetchImageBlob(shikimoriPreviewUrl(animeId), signal, POSTER_TIMEOUT_MS)
     if (direct) return direct
   }
   if (entry.title.trim().length < 2) return null
   try {
-    const result = await findPoster(entry.type, entry.title, signal)
+    const result = await findPoster(entry.type, entry.title, signal, quality)
     return result.status === 'found' ? result.blob : null
   } catch (error) {
     if (signal.aborted) throw error
@@ -58,6 +64,7 @@ export async function loadMissingPosters(
   options: PosterBackfillOptions,
 ): Promise<PosterBackfillResult> {
   const missing = entries.filter((entry) => !entry.poster)
+  const quality = options.quality ?? readPosterQuality()
   const total = missing.length
   const updated: MediaEntry[] = []
   let done = 0
@@ -78,7 +85,7 @@ export async function loadMissingPosters(
         next += 1
         if (index >= batch.length) return
         const entry = batch[index]
-        const blob = await resolvePoster(entry, options.signal)
+        const blob = await resolvePoster(entry, options.signal, quality)
         if (options.signal.aborted) throw abortError()
         done += 1
         if (blob) {

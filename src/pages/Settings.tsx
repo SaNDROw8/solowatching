@@ -19,6 +19,7 @@ import { useI18n } from '../i18n'
 import { useTheme } from '../theme'
 import { BackupError, downloadLibraryBackup, parseLibraryBackup } from '../lib/backup'
 import { loadMissingPosters, type PosterBackfillProgress } from '../lib/posterBackfill'
+import { readPosterQuality, writePosterQuality } from '../lib/posterQuality'
 import {
   importFromShikimori,
   ShikimoriImportError,
@@ -109,6 +110,7 @@ export function Settings({ entries, onRestore, onSaveMany }: SettingsProps) {
   const [shikimoriInput, setShikimoriInput] = useState('')
   const [shikimori, setShikimori] = useState<ShikimoriStatus>({ state: 'idle' })
   const [posters, setPosters] = useState<PostersStatus>({ state: 'idle' })
+  const [hdPosters, setHdPosters] = useState(() => readPosterQuality() === 'hd')
   const fileRef = useRef<HTMLInputElement>(null)
   const shikimoriAbortRef = useRef<AbortController | undefined>(undefined)
   const postersAbortRef = useRef<AbortController | undefined>(undefined)
@@ -228,6 +230,7 @@ export function Settings({ entries, onRestore, onSaveMany }: SettingsProps) {
     try {
       const result = await importFromShikimori(shikimoriInput, entries, {
         signal: controller.signal,
+        quality: hdPosters ? 'hd' : 'standard',
         onProgress: (progress) => {
           if (controller.signal.aborted) return
           setShikimori((current) => (current.state === 'importing' ? { state: 'importing', progress } : current))
@@ -272,6 +275,7 @@ export function Settings({ entries, onRestore, onSaveMany }: SettingsProps) {
     try {
       const result = await loadMissingPosters(entries, {
         signal: controller.signal,
+        quality: hdPosters ? 'hd' : 'standard',
         onProgress: (progress) => {
           if (controller.signal.aborted) return
           setPosters((current) => (current.state === 'loading' ? { state: 'loading', progress } : current))
@@ -408,6 +412,20 @@ export function Settings({ entries, onRestore, onSaveMany }: SettingsProps) {
                   {shikimoriBusy ? m.settings.shikimori.importing : m.settings.shikimori.import}
                 </Button>
               </form>
+            }
+          />
+          <SettingRow
+            label={m.settings.hdPosters.label}
+            description={m.settings.hdPosters.description}
+            action={
+              <Switch
+                checked={hdPosters}
+                onChange={(checked) => {
+                  setHdPosters(checked)
+                  writePosterQuality(checked ? 'hd' : 'standard')
+                }}
+                label={m.settings.hdPosters.toggleLabel}
+              />
             }
           />
           <SettingRow

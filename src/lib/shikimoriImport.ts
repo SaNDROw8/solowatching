@@ -1,5 +1,6 @@
 import type { MediaEntry, MediaStatus } from '../media'
 import { fetchImageBlob } from './posterFetch'
+import { readPosterQuality, type PosterQuality } from './posterQuality'
 import { SHIKIMORI_BASE, SHIKIMORI_ENTRY_PREFIX, toShikimoriImageUrl } from './shikimori'
 
 /**
@@ -51,6 +52,7 @@ export interface ShikimoriImportResult {
 
 export interface ShikimoriImportOptions {
   signal: AbortSignal
+  quality?: PosterQuality
   onProgress?: (progress: ShikimoriImportProgress) => void
 }
 
@@ -257,7 +259,7 @@ function parseYear(value: unknown): number | undefined {
   return year >= 1870 && year <= maxYear ? year : undefined
 }
 
-function mapRates(rates: unknown[], now: number): ShikimoriItem[] {
+function mapRates(rates: unknown[], now: number, quality: PosterQuality): ShikimoriItem[] {
   const items: ShikimoriItem[] = []
   const seenIds = new Set<number>()
 
@@ -289,8 +291,12 @@ function mapRates(rates: unknown[], now: number): ShikimoriItem[] {
         : undefined
 
     const image = isRecord(anime.image) ? anime.image : undefined
+    const previewUrl = toShikimoriImageUrl(image?.preview)
+    const originalUrl = toShikimoriImageUrl(image?.original)
     const posterUrl =
-      toShikimoriImageUrl(image?.preview) ?? toShikimoriImageUrl(image?.original) ?? toShikimoriImageUrl(image?.x96)
+      quality === 'hd'
+        ? originalUrl ?? previewUrl ?? toShikimoriImageUrl(image?.x96)
+        : previewUrl ?? originalUrl ?? toShikimoriImageUrl(image?.x96)
 
     const aliases = [russian, name].flatMap((value) => (value ? [normalizeTitle(value)] : []))
     const entry: MediaEntry = {
@@ -392,7 +398,8 @@ export async function importFromShikimori(
   if (rates.length === 0) throw new ShikimoriImportError('empty')
 
   const now = Date.now()
-  const items = mapRates(rates, now)
+  const quality = options.quality ?? readPosterQuality()
+  const items = mapRates(rates, now, quality)
   if (items.length === 0) throw new ShikimoriImportError('empty')
 
   const existingById = new Map(existing.map((entry) => [entry.id, entry]))
