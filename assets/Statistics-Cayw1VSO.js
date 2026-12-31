@@ -1,0 +1,1 @@
+import{u as i,j as s,C as e}from"./index-CVF5tIWX.js";import{I as o}from"./InDevelopmentCard-C51aMW-I.js";import"./Card-Bs4djhAG.js";import"./EmptyState-6J4RTID6.js";function a(){const{m:t}=i();return s.jsx(o,{icon:e,title:t.statistics.inDevelopmentTitle,description:t.statistics.inDevelopmentDescription})}export{a as Statistics};

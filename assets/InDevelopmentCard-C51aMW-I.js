@@ -1,0 +1,1 @@
+import{j as r}from"./index-CVF5tIWX.js";import{C as e}from"./Card-Bs4djhAG.js";import{E as s}from"./EmptyState-6J4RTID6.js";function i({icon:t,title:o,description:m}){return r.jsx(e,{children:r.jsx(s,{icon:t,title:o,description:m})})}export{i as I};

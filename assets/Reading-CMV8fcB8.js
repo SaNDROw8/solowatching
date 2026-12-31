@@ -1,0 +1,1 @@
+import{u as n,j as i,B as o}from"./index-CVF5tIWX.js";import{I as t}from"./InDevelopmentCard-C51aMW-I.js";import"./Card-Bs4djhAG.js";import"./EmptyState-6J4RTID6.js";function a(){const{m:e}=n();return i.jsx(t,{icon:o,title:e.reading.inDevelopmentTitle,description:e.reading.inDevelopmentDescription})}export{a as Reading};

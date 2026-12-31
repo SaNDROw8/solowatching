@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <link rel="icon" type="image/svg+xml" href="/solowatching/favicon.svg" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="color-scheme" content="dark" />
+    <meta name="theme-color" content="#0e0e11" />
+    <script>
+      try {
+        if (localStorage.getItem('solowatching:theme') === 'new-year') {
+          document.documentElement.dataset.theme = 'new-year'
+          document.querySelector('meta[name="theme-color"]').setAttribute('content', '#121a23')
+        }
+      } catch (error) {}
+    </script>
+    <meta name="description" content="SoloWatching — your personal tracker for movies, TV series, and anime." />
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="SoloWatching" />
+    <meta property="og:title" content="SoloWatching" />
+    <meta property="og:description" content="Your personal watchlist for movies, TV series, and anime. No account needed — your library stays in your browser." />
+    <meta property="og:url" content="https://sandrow8.github.io/solowatching/" />
+    <meta property="og:image" content="https://sandrow8.github.io/solowatching/og-image.png" />
+    <meta property="og:image:type" content="image/png" />
+    <meta property="og:image:width" content="1280" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content="SoloWatching — movies, TV series and anime in one private watchlist" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content="SoloWatching" />
+    <meta name="twitter:description" content="Your personal watchlist for movies, TV series, and anime. No account needed — your library stays in your browser." />
+    <meta name="twitter:image" content="https://sandrow8.github.io/solowatching/og-image.png" />
+    <title>SoloWatching</title>
+    <script type="module" crossorigin src="/solowatching/assets/index-CVF5tIWX.js"></script>
+    <link rel="stylesheet" crossorigin href="/solowatching/assets/index-DXcV0C0i.css">
+  </head>
+  <body>
+    <div id="root"></div>
+  </body>
+</html>
