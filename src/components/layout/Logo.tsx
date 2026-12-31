@@ -10,9 +10,7 @@ export const Logo = memo(function Logo() {
         <Play className="size-3.5 translate-x-px fill-canvas text-canvas" strokeWidth={2.5} aria-hidden />
       </div>
       <p className="font-display text-[15px] font-semibold tracking-tight text-ink">SoloWatching</p>
-      {theme === 'new-year' && (
-        <Snowflake className="size-3.5 shrink-0" style={{ color: 'var(--color-new-year-sky)' }} aria-hidden />
-      )}
+      {theme === 'new-year' && <Snowflake className="size-3.5 shrink-0 text-snow" aria-hidden />}
     </div>
   )
 })

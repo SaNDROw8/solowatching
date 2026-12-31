@@ -21,7 +21,7 @@ export function LanguageSwitch({ className = '' }: LanguageSwitchProps) {
             type="button"
             onClick={() => setLanguage(option.value)}
             aria-pressed={active}
-            className={`rounded-md px-2 py-1.5 text-xs font-medium transition-[color,background-color,box-shadow,scale] duration-200 ease-smooth active:scale-[0.97] motion-reduce:active:scale-100 ${
+            className={`rounded-md px-2 py-1.5 text-xs font-medium transition-[color,background-color,box-shadow,scale] duration-200 ease-smooth active:scale-[0.97] ${
               active
                 ? 'bg-primary text-canvas shadow-[0_2px_12px_-6px_var(--primary-glow-switch)]'
                 : 'text-muted hover:bg-white/[0.05] hover:text-ink'

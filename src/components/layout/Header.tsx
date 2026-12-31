@@ -34,7 +34,7 @@ export const Header = memo(function Header({ page, search, onSearchChange, onOpe
           <button
             type="button"
             onClick={onOpenMenu}
-            className="grid size-9 shrink-0 place-items-center rounded-lg border border-line bg-card text-muted transition-[color,background-color,border-color,scale] duration-200 ease-smooth hover:border-primary/40 hover:bg-white/[0.03] hover:text-ink active:scale-95 motion-reduce:active:scale-100 lg:hidden"
+            className="grid size-9 shrink-0 place-items-center rounded-lg border border-line bg-card text-muted transition-[color,background-color,border-color,scale] duration-200 ease-smooth hover:border-primary/40 hover:bg-white/[0.03] hover:text-ink active:scale-95 lg:hidden"
             aria-label={m.header.openNavigation}
           >
             <Menu className="size-4" />

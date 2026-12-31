@@ -273,7 +273,7 @@ export function MediaFormDialog({ entry, defaultType, onSave, onDelete, onClose 
           <button
             type="button"
             onClick={requestClose}
-            className="grid size-8 place-items-center rounded-lg text-muted transition-[color,background-color,scale] duration-200 ease-smooth hover:bg-white/[0.06] hover:text-ink active:scale-95 motion-reduce:active:scale-100"
+            className="grid size-8 place-items-center rounded-lg text-muted transition-[color,background-color,scale] duration-200 ease-smooth hover:bg-white/[0.06] hover:text-ink active:scale-95"
             aria-label={m.common.close}
           >
             <X className="size-4" />
@@ -295,7 +295,7 @@ export function MediaFormDialog({ entry, defaultType, onSave, onDelete, onClose 
                   type={draft.type}
                   title={draft.title || m.form.poster.untitled}
                   className="aspect-[2/3] w-full"
-                  imageClassName="scale-100 transition-[scale,filter] duration-200 ease-smooth group-hover:scale-[1.03] group-hover:brightness-105 motion-reduce:group-hover:scale-100"
+                  imageClassName="scale-100 transition-[scale,filter] duration-200 ease-smooth group-hover:scale-[1.03] group-hover:brightness-105"
                 />
                 <span className="absolute inset-x-0 bottom-0 flex items-center justify-center gap-1.5 bg-canvas/85 py-2 text-xs font-medium text-ink">
                   <ImagePlus className="size-3.5" aria-hidden />{' '}
@@ -306,7 +306,7 @@ export function MediaFormDialog({ entry, defaultType, onSave, onDelete, onClose 
                 <button
                   type="button"
                   onClick={removePoster}
-                  className="absolute right-1.5 top-1.5 grid size-6 scale-100 place-items-center rounded-md border border-line bg-canvas text-muted transition-[opacity,color,border-color,scale] duration-200 ease-smooth hover:scale-105 hover:border-primary/40 hover:text-ink active:scale-95 motion-reduce:hover:scale-100 sm:opacity-0 sm:group-hover:opacity-100 sm:focus-visible:opacity-100"
+                  className="absolute right-1.5 top-1.5 grid size-6 scale-100 place-items-center rounded-md border border-line bg-canvas text-muted transition-[opacity,color,border-color,scale] duration-200 ease-smooth hover:scale-105 hover:border-primary/40 hover:text-ink active:scale-95 sm:opacity-0 sm:group-hover:opacity-100 sm:focus-visible:opacity-100"
                   aria-label={m.form.poster.remove}
                   title={m.form.poster.remove}
                 >
@@ -421,7 +421,7 @@ export function MediaFormDialog({ entry, defaultType, onSave, onDelete, onClose 
                 type="checkbox"
                 checked={draft.favorite}
                 onChange={(e) => update('favorite', e.target.checked)}
-                className="size-4 scale-100 rounded accent-[var(--color-primary)] transition-[scale] duration-200 ease-smooth group-hover:scale-110 motion-reduce:group-hover:scale-100"
+                className="size-4 scale-100 rounded accent-[var(--color-primary)] transition-[scale] duration-200 ease-smooth group-hover:scale-110"
               />
               {m.form.fields.favorite}
             </label>

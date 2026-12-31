@@ -8,6 +8,7 @@
   --color-primary: #9d9bf5;
   --color-ink: #f2f2f5;
   --color-muted: #9898a3;
+  --color-snow: #e1eeff;
 
   --font-sans: "Segoe UI Variable Text", "Segoe UI Variable", "Segoe UI", "Inter", system-ui, -apple-system, sans-serif;
   --font-display: "Segoe UI Variable Display", "Segoe UI Variable", "Segoe UI", "Inter", system-ui, -apple-system, sans-serif;
@@ -33,24 +34,24 @@
   --primary-glow-md: rgb(157 155 245 / 0.55);
 }
 
-/* Temporary festive variant: strict soft slate background with gold + New Year colors */
+/* Temporary festive variant: strict soft slate background with red primary and New Year colors */
 :root[data-theme='new-year'] {
   --color-canvas: #121a23;
   --color-sidebar: #151f2b;
   --color-card: #1b2734;
   --color-line: #2b3c4e;
-  --color-primary: #f2c66d;
+  --color-primary: #e56b72;
   --color-ink: #f3f7fb;
   --color-muted: #9fb1c4;
   --color-new-year-red: #e56b72;
   --color-new-year-green: #6fc58f;
   --color-new-year-blue: #6f9be6;
   --color-new-year-sky: #7fd3ea;
-  --primary-glow-button: rgb(242 198 109 / 0.6);
-  --primary-glow-switch: rgb(242 198 109 / 0.6);
-  --primary-glow-tab: rgb(242 198 109 / 0.55);
-  --primary-glow-sm: rgb(242 198 109 / 0.4);
-  --primary-glow-md: rgb(242 198 109 / 0.45);
+  --primary-glow-button: rgb(229 107 114 / 0.6);
+  --primary-glow-switch: rgb(229 107 114 / 0.6);
+  --primary-glow-tab: rgb(229 107 114 / 0.55);
+  --primary-glow-sm: rgb(229 107 114 / 0.4);
+  --primary-glow-md: rgb(229 107 114 / 0.45);
 }
 
 @keyframes page-enter {
@@ -194,9 +195,9 @@
   .snowflake {
     position: absolute;
     top: -12vh;
-    color: var(--snow-color, rgb(225 238 255));
+    color: var(--color-snow);
     line-height: 1;
-    text-shadow: 0 0 6px color-mix(in oklab, var(--snow-color, rgb(180 215 255)) 45%, transparent);
+    text-shadow: 0 0 6px rgb(180 215 255 / 0.45);
     will-change: transform, opacity;
     animation: snowfall-fall var(--snow-duration) linear var(--snow-delay) infinite;
   }
@@ -313,23 +314,4 @@
 
 :root[data-theme='new-year'] .dashboard-sections > section:nth-of-type(5) .section-accent-bar {
   background-color: var(--color-new-year-sky);
-}
-
-@media (prefers-reduced-motion: reduce) {
-  /*
-   * Keep gentle opacity fades and light/color transitions (useful feedback),
-   * but remove the movement: page/card entrances fade in place and dialogs
-   * fade without scaling. Hover lift/zoom and press scales are disabled via
-   * `motion-reduce` utilities, and the mobile drawer opens without sliding.
-   */
-  .animate-page,
-  .animate-rise,
-  .stagger-in > *,
-  dialog[open]:not([data-closing='true']) {
-    animation-name: fade-in !important;
-  }
-
-  .snowfall {
-    display: none;
-  }
 }

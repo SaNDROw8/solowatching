@@ -28,7 +28,7 @@ const LibraryListRow = memo(function LibraryListRow({ entry, onOpen }: LibraryLi
           title={entry.title}
           className="h-12 w-8 shrink-0 rounded-md border border-line transition-[border-color] duration-200 ease-smooth group-hover:border-primary/45"
           iconClassName="size-3.5"
-          imageClassName="scale-100 transition-[scale,filter] duration-200 ease-smooth group-hover:scale-[1.05] group-hover:brightness-105 motion-reduce:group-hover:scale-100"
+          imageClassName="scale-100 transition-[scale,filter] duration-200 ease-smooth group-hover:scale-[1.05] group-hover:brightness-105"
         />
         <div className="min-w-0 flex-1">
           <div className="flex items-center gap-1.5">
