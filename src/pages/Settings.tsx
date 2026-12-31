@@ -545,7 +545,7 @@ export function Settings({ entries, onRestore, onSaveMany }: SettingsProps) {
                 href="https://github.com/SaNDROw8/solowatching"
                 target="_blank"
                 rel="noopener noreferrer"
-                className="inline-flex items-center justify-center gap-2 rounded-lg border border-line px-3.5 py-2 text-sm font-medium text-ink transition-[color,background-color,border-color,box-shadow,scale] duration-200 ease-smooth hover:border-white/15 hover:bg-white/[0.05] active:scale-[0.97] motion-reduce:active:scale-100"
+                className="inline-flex items-center justify-center gap-2 rounded-lg border border-line px-3.5 py-2 text-sm font-medium text-ink transition-[color,background-color,border-color,box-shadow,scale] duration-200 ease-smooth hover:border-white/15 hover:bg-white/[0.05] active:scale-[0.97]"
               >
                 <ExternalLink className="size-4" aria-hidden />
                 {m.settings.github.action}

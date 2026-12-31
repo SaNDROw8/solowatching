@@ -21,7 +21,7 @@ export function Switch({ checked, onChange, label, disabled = false }: SwitchPro
     >
       <span
         aria-hidden
-        className={`size-4 rounded-full transition-[translate,background-color,box-shadow] duration-200 ease-smooth motion-reduce:transition-none ${
+        className={`size-4 rounded-full transition-[translate,background-color,box-shadow] duration-200 ease-smooth ${
           checked
             ? 'translate-x-[22px] bg-primary shadow-[0_2px_8px_-2px_var(--primary-glow-button)]'
             : 'translate-x-0 bg-muted/70'
